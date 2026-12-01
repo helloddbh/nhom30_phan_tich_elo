@@ -1,0 +1,61 @@
+thong_tin_nhom:
+  nhom: "30"
+  lop: "25KDL1"
+  ten_goi: "phan_tich_elo"
+  thanh_vien:
+    - "25280105"
+    - "25280120"
+    - "25280019"
+    - "25280119"
+  cau_hoi: >
+    Trong các trận đấu thuộc 7 giải vô địch quốc gia hạng cao nhất châu Âu
+    (Anh, Tây Ban Nha, Ý, Đức, Pháp, Hà Lan, Bồ Đào Nha) giai đoạn 2012/13–2025/26,
+    tỷ lệ giữ sạch lưới của đội cửa dưới giảm như thế nào theo từng mức chênh lệch
+    điểm Elo, và việc thi đấu trên sân nhà giúp đội cửa dưới tăng thêm bao nhiêu
+    điểm phần trăm tỷ lệ thắng so với khi đá sân khách?
+
+duong_dan:
+  raw_games: "data/raw/games.csv"
+  raw_competitions: "data/raw/competitions.csv"
+  raw_elo: "data/raw/EloRatings.csv"
+  anh_xa_clb: "data/external/anh_xa_clb.json"
+  thu_muc_interim: "data/interim"
+  interim_tran_dau: "data/interim/tran_dau_sach.csv"
+  interim_giai_dau: "data/interim/giai_dau_sach.csv"
+  interim_elo: "data/interim/elo_sach.csv"
+  processed: "data/processed/du_lieu_sach.csv"
+  thu_muc_ket_qua: "ket_qua"
+  thu_muc_hinh: "ket_qua/hinh"
+  thu_muc_bang: "ket_qua/bang"
+  tep_tom_tat: "ket_qua/tom_tat.json"
+  tep_nhat_ky: "ket_qua/nhat_ky.log"
+
+loc_du_lieu:
+  ma_giai_hop_le:
+    - "GB1"
+    - "ES1"
+    - "IT1"
+    - "L1"
+    - "FR1"
+    - "NL1"
+    - "PO1"
+  nam_bat_dau: 2012
+  nam_ket_thuc: 2026
+
+phan_tich:
+  moc_chenh_lech_elo: [0, 50, 100, 150, 200, 300, 1000]
+  nhan_nhom_elo:
+    - "0-50"
+    - "50-100"
+    - "100-150"
+    - "150-200"
+    - "200-300"
+    - ">300"
+  ty_le_khop_toi_thieu: 0.85
+
+bieu_do:
+  dpi: 150
+  kich_thuoc_mac_dinh: [10, 6]
+
+tai_lap:
+  seed: 20262
