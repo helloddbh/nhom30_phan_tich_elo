@@ -1,0 +1,30 @@
+# Moi truong ao va cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Du lieu thô, trung gian, du lieu sach sinh ra va ket qua chay
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+ket_qua/*
+!ket_qua/.gitkeep
+!ket_qua/hinh/.gitkeep
+!ket_qua/bang/.gitkeep
+
+# Tep tam cua he dieu hanh va trinh soan thao
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
