@@ -1,0 +1,7 @@
+game_id,ngay_thi_dau,ma_giai,mua_giai,doi_nha_chuan,doi_khach_chuan,ban_thang_nha,ban_thang_khach
+1,2024-01-10,GB1,2023,arsenal,luton,0,1
+2,2024-01-20,GB1,2023,luton,arsenal,1,0
+3,2024-01-12,ES1,2023,real madrid,almeria,2,0
+4,2024-01-18,ES1,2023,almeria,real madrid,0,0
+5,2024-01-14,GB1,2023,almeria,arsenal,2,1
+6,2024-01-25,ES1,2023,real madrid,arsenal,0,3
