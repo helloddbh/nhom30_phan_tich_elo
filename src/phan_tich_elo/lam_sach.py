@@ -56,3 +56,9 @@ class BoLamSachDuLieu:
             f"BoLamSachDuLieu("
             f"thong_ke={self._thong_ke_gan_nhat})"
         )
+
+def lam_sach(df):
+    pass
+
+def thong_ke_lam_sach(truoc,sau):
+    pass
