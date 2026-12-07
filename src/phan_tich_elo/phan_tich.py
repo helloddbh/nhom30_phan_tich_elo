@@ -1,0 +1,121 @@
+"""Mo-dun hop nhat du lieu Elo va thong ke mo ta doi cua duoi."""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import numpy as np
+import pandas as pd
+import yaml
+
+if TYPE_CHECKING:
+    from .cau_hinh import CauHinh
+
+from .lop_co_so import (
+    LoiBangRong,
+    LoiCauHinh,
+    LoiDuLieu,
+    LoiGhepBang,
+    LoiThieuCot,
+)
+
+LOGGER = logging.getLogger(__name__)
+DUONG_DAN_CAU_HINH_MAC_DINH = Path("cau_hinh.yaml")
+
+
+class BoPhanTichElo:
+    """Lop hop nhat du lieu tran dau voi diem Elo va tinh thong ke mo ta."""
+
+    COT_TRAN_DAU = [
+        "game_id",
+        "ngay_thi_dau",
+        "ma_giai",
+        "mua_giai",
+        "doi_nha_chuan",
+        "doi_khach_chuan",
+        "ban_thang_nha",
+        "ban_thang_khach",
+    ]
+    COT_GIAI_DAU = ["ma_giai", "ten_giai"]
+    COT_ELO = ["ngay_elo", "ten_clb_chuan", "diem_elo"]
+    COT_DAC_TRUNG_CO_BAN = [
+        "elo_chu_nha",
+        "elo_doi_khach",
+        "ban_thang_nha",
+        "ban_thang_khach",
+    ]
+    COT_DAC_TRUNG_DAY_DU = [
+        "chenh_lech_elo",
+        "nhom_chenh_lech_elo",
+        "cua_duoi_san_nha",
+        "cua_duoi_giu_sach_luoi",
+        "cua_duoi_thang",
+        "cua_duoi_hoa",
+        "ban_thua_cua_duoi",
+    ]
+
+    def __init__(self, cau_hinh: CauHinh) -> None:
+        """Khoi tao bo phan tich tu cau hinh."""
+        raise NotImplementedError("Chua cai dat __init__.")
+
+    def __len__(self) -> int:
+        """Tra ve so tran dau hop le hien dang luu."""
+        raise NotImplementedError("Chua cai dat __len__.")
+
+    def __repr__(self) -> str:
+        """Tra ve chuoi tom tat trang thai bo phan tich."""
+        raise NotImplementedError("Chua cai dat __repr__.")
+
+    @property
+    def ty_le_khop_elo(self) -> float:
+        """Tra ve ty le tran dau ghep thanh cong diem Elo (0.0 - 1.0)."""
+        raise NotImplementedError("Chua cai dat ty_le_khop_elo.")
+
+    @property
+    def du_lieu_hop_nhat(self) -> pd.DataFrame:
+        """Tra ve ban sao bang du lieu da hop nhat gan nhat."""
+        raise NotImplementedError("Chua cai dat du_lieu_hop_nhat.")
+
+    @staticmethod
+    def xac_dinh_ket_qua_cua_duoi(df: pd.DataFrame) -> pd.DataFrame:
+        """Xac dinh vi tri san va ket qua thi dau cua doi cua duoi."""
+        raise NotImplementedError("Chua cai dat xac_dinh_ket_qua_cua_duoi.")
+
+    def ghep_elo_vao_tran_dau(
+        self,
+        df_tran: pd.DataFrame,
+        df_elo: pd.DataFrame,
+        df_giai: pd.DataFrame,
+    ) -> pd.DataFrame:
+        """Ghep ten giai dau va diem Elo gan nhat truoc ngay thi dau."""
+        raise NotImplementedError("Chua cai dat ghep_elo_vao_tran_dau.")
+
+    def tao_dac_trung_cua_duoi(self, df_hop_nhat: pd.DataFrame) -> pd.DataFrame:
+        """Tao cac cot chenh lech Elo va ket qua doi cua duoi."""
+        raise NotImplementedError("Chua cai dat tao_dac_trung_cua_duoi.")
+
+    def tong_hop_theo_nhom(
+        self, df: pd.DataFrame, theo: list[str]
+    ) -> pd.DataFrame:
+        """Tong hop thong ke mo ta doi cua duoi theo cac cot chi dinh."""
+        raise NotImplementedError("Chua cai dat tong_hop_theo_nhom.")
+
+    def thong_ke_loi_the_san_nha(self, df: pd.DataFrame) -> pd.DataFrame:
+        """So sanh ty le thang san nha vs san khach theo nhom Elo."""
+        raise NotImplementedError("Chua cai dat thong_ke_loi_the_san_nha.")
+
+    def tra_loi_cau_hoi_nghien_cuu(self, df: pd.DataFrame) -> dict[str, object]:
+        """Tinh cac chi so chinh tra loi cau hoi nghien cuu."""
+        raise NotImplementedError("Chua cai dat tra_loi_cau_hoi_nghien_cuu.")
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop thong ke mo ta theo danh sach cot chi dinh."""
+    raise NotImplementedError("Chua cai dat tong_hop.")
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tinh cac con so chinh tra loi cau hoi phan tich cua do an."""
+    raise NotImplementedError("Chua cai dat tra_loi_cau_hoi.")
