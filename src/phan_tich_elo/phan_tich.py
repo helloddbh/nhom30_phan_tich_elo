@@ -58,10 +58,33 @@ class BoPhanTichElo:
 
     def __init__(self, cau_hinh: CauHinh) -> None:
         """Khoi tao bo phan tich tu cau hinh."""
-        raise NotImplementedError("Chua cai dat __init__.")
+        self.cau_hinh = cau_hinh
+        if isinstance(cau_hinh, dict):
+            nhom_pt = cau_hinh.get("phan_tich")
+        elif hasattr(cau_hinh, "phan_tich"):
+            nhom_pt = cau_hinh.phan_tich
+        else:
+            nhom_pt = None
+        if not isinstance(nhom_pt, dict):
+            raise LoiCauHinh("thieu nhom 'phan_tich' trong cau hinh")
+        moc_elo = nhom_pt.get("moc_chenh_lech_elo")
+        nhan_elo = nhom_pt.get("nhan_nhom_elo")
+        ty_le_min = nhom_pt.get("ty_le_khop_toi_thieu")
+        if ( not isinstance(moc_elo, list) or not isinstance(nhan_elo, list) or len(moc_elo) != len(nhan_elo) + 1):
+            raise LoiCauHinh("sai cac dieu kien o muc ghep elo")
+        else:
+            self.moc_chenh_lech_elo = (float (x) for x in moc_elo)
+            self.nhan_nhom_elo = (str(x) for x in nhan_elo)
+        for i in range(len(moc_elo) - 1): 
+            if moc_elo[i+1] <= moc_elo[i]: 
+                raise LoiCauHinh("moc elo chua sap tang dan")
+        if not isinstance(ty_le_min, (float, int)) or not (0 < ty_le_min <=1): raise LoiCauHinh("ty le khop toi thieu khong hop le")
+        else: self.ty_le_khop_toi_thieu = float(ty_le_min)
+            
 
     def __len__(self) -> int:
         """Tra ve so tran dau hop le hien dang luu."""
+
         raise NotImplementedError("Chua cai dat __len__.")
 
     def __repr__(self) -> str:
