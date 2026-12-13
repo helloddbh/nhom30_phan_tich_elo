@@ -73,38 +73,58 @@ class BoPhanTichElo:
         if ( not isinstance(moc_elo, list) or not isinstance(nhan_elo, list) or len(moc_elo) != len(nhan_elo) + 1):
             raise LoiCauHinh("sai cac dieu kien o muc ghep elo")
         else:
-            self.moc_chenh_lech_elo = (float (x) for x in moc_elo)
-            self.nhan_nhom_elo = (str(x) for x in nhan_elo)
+            self.moc_chenh_lech_elo = [float (x) for x in moc_elo]
+            self.nhan_nhom_elo = [str(x) for x in nhan_elo]
         for i in range(len(moc_elo) - 1): 
             if moc_elo[i+1] <= moc_elo[i]: 
                 raise LoiCauHinh("moc elo chua sap tang dan")
         if not isinstance(ty_le_min, (float, int)) or not (0 < ty_le_min <=1): raise LoiCauHinh("ty le khop toi thieu khong hop le")
         else: self.ty_le_khop_toi_thieu = float(ty_le_min)
+        
+        self._df_ket_qua = None
+        self._so_tran_truoc_ghep = 0
+        self._so_tran_sau_ghep = 0
             
 
     def __len__(self) -> int:
         """Tra ve so tran dau hop le hien dang luu."""
-
-        raise NotImplementedError("Chua cai dat __len__.")
+        if self._df_ket_qua is None:
+            return 0
+        return len(self._df_ket_qua)
 
     def __repr__(self) -> str:
         """Tra ve chuoi tom tat trang thai bo phan tich."""
-        raise NotImplementedError("Chua cai dat __repr__.")
+        return f"BoPhanTichElo(so_tran={len(self)}, " f"ty_le_khop_elo={self.ty_le_khop_elo:.4f})"
 
     @property
     def ty_le_khop_elo(self) -> float:
         """Tra ve ty le tran dau ghep thanh cong diem Elo (0.0 - 1.0)."""
-        raise NotImplementedError("Chua cai dat ty_le_khop_elo.")
+        return (self._so_tran_sau_ghep / self._so_tran_truoc_ghep) if self._so_tran_truoc_ghep != 0 else 0.0
 
     @property
     def du_lieu_hop_nhat(self) -> pd.DataFrame:
-        """Tra ve ban sao bang du lieu da hop nhat gan nhat."""
-        raise NotImplementedError("Chua cai dat du_lieu_hop_nhat.")
+        if self._df_ket_qua is None:
+            raise LoiBangRong("chua co du lieu hop nhat")  
+        else: return self._df_ket_qua.copy()
 
     @staticmethod
     def xac_dinh_ket_qua_cua_duoi(df: pd.DataFrame) -> pd.DataFrame:
         """Xac dinh vi tri san va ket qua thi dau cua doi cua duoi."""
-        raise NotImplementedError("Chua cai dat xac_dinh_ket_qua_cua_duoi.")
+        cot_thieu = []
+        for cot in BoPhanTichElo.COT_DAC_TRUNG_CO_BAN:
+            #COT_DAC_TRUNG_CO_BAN = elo_chu_nha, elo_doi_khach, ban_thang_nha, ban_thang_khach        
+            if cot not in df.columns:
+                cot_thieu.append(cot)
+        if cot_thieu:
+            raise LoiThieuCot(f"Thieu cot bat buoc: {', '.join(cot_thieu)}")
+        ket_qua = df.copy()
+        ket_qua["cua_duoi_san_nha"] = ket_qua["elo_chu_nha"] < ket_qua["elo_doi_khach"]
+        ban_thang_cua_duoi = np.where(ket_qua["cua_duoi_san_nha"], ket_qua["ban_thang_nha"], ket_qua["ban_thang_khach"])
+        ket_qua["ban_thua_cua_duoi"] = np.where(ket_qua["cua_duoi_san_nha"], ket_qua["ban_thang_khach"], ket_qua["ban_thang_nha"]).astype(int)
+        ket_qua["cua_duoi_giu_sach_luoi"] = (ket_qua["ban_thua_cua_duoi"] == 0)
+        ket_qua["cua_duoi_thang"] = (ban_thang_cua_duoi > ket_qua["ban_thua_cua_duoi"])
+        ket_qua["cua_duoi_hoa"] = (ban_thang_cua_duoi == ket_qua["ban_thua_cua_duoi"])
+        return ket_qua
 
     def ghep_elo_vao_tran_dau(
         self,
