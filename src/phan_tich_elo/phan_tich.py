@@ -117,12 +117,17 @@ class BoPhanTichElo:
                 cot_thieu.append(cot)
         if cot_thieu:
             raise LoiThieuCot(f"Thieu cot bat buoc: {', '.join(cot_thieu)}")
+        
         ket_qua = df.copy()
         ket_qua["cua_duoi_san_nha"] = ket_qua["elo_chu_nha"] < ket_qua["elo_doi_khach"]
+        
         ban_thang_cua_duoi = np.where(ket_qua["cua_duoi_san_nha"], ket_qua["ban_thang_nha"], ket_qua["ban_thang_khach"])
         ket_qua["ban_thua_cua_duoi"] = np.where(ket_qua["cua_duoi_san_nha"], ket_qua["ban_thang_khach"], ket_qua["ban_thang_nha"]).astype(int)
+        
         ket_qua["cua_duoi_giu_sach_luoi"] = (ket_qua["ban_thua_cua_duoi"] == 0)
+        
         ket_qua["cua_duoi_thang"] = (ban_thang_cua_duoi > ket_qua["ban_thua_cua_duoi"])
+        
         ket_qua["cua_duoi_hoa"] = (ban_thang_cua_duoi == ket_qua["ban_thua_cua_duoi"])
         return ket_qua
 
@@ -137,7 +142,26 @@ class BoPhanTichElo:
 
     def tao_dac_trung_cua_duoi(self, df_hop_nhat: pd.DataFrame) -> pd.DataFrame:
         """Tao cac cot chenh lech Elo va ket qua doi cua duoi."""
-        raise NotImplementedError("Chua cai dat tao_dac_trung_cua_duoi.")
+        if df_hop_nhat is None or df_hop_nhat.empty:
+            raise LoiBangRong("Bang hop nhat bi trong")
+        cot_thieu = []
+        for cot in BoPhanTichElo.COT_DAC_TRUNG_CO_BAN:
+        #COT_DAC_TRUNG_CO_BAN = elo_chu_nha, elo_doi_khach, ban_thang_nha, ban_thang_khach        
+            if cot not in df_hop_nhat.columns:
+                 cot_thieu.append(cot)
+        if cot_thieu:
+            raise LoiThieuCot(f"Thieu cot bat buoc: {', '.join(cot_thieu)}")
+        df = df_hop_nhat.copy()
+        df= df.dropna(subset=self.COT_DAC_TRUNG_CO_BAN)
+        df = df[df["elo_chu_nha"] != df["elo_doi_khach"]].copy()
+        if df.empty:
+                raise LoiBangRong("Bang hop nhat bi trong")
+        df["chenh_lech_elo"] = (df["elo_chu_nha"] - df["elo_doi_khach"]).abs()
+        df["nhom_chenh_lech_elo"] = pd.cut(df["chenh_lech_elo"], bins=self.moc_chenh_lech_elo, labels=self.nhan_nhom_elo, include_lowest=False,)
+        df = self.xac_dinh_ket_qua_cua_duoi(df).reset_index(drop = True)
+        self._df_ket_qua = df 
+        return df
+        
 
     def tong_hop_theo_nhom(
         self, df: pd.DataFrame, theo: list[str]
