@@ -110,11 +110,8 @@ class BoPhanTichElo:
     @staticmethod
     def xac_dinh_ket_qua_cua_duoi(df: pd.DataFrame) -> pd.DataFrame:
         """Xac dinh vi tri san va ket qua thi dau cua doi cua duoi."""
-        cot_thieu = []
-        for cot in BoPhanTichElo.COT_DAC_TRUNG_CO_BAN:
+        cot_thieu =  cot_thieu = [cot for cot in BoPhanTichElo.COT_DAC_TRUNG_CO_BAN  if cot not in df.columns]
             #COT_DAC_TRUNG_CO_BAN = elo_chu_nha, elo_doi_khach, ban_thang_nha, ban_thang_khach        
-            if cot not in df.columns:
-                cot_thieu.append(cot)
         if cot_thieu:
             raise LoiThieuCot(f"Thieu cot bat buoc: {', '.join(cot_thieu)}")
         
@@ -138,7 +135,47 @@ class BoPhanTichElo:
         df_giai: pd.DataFrame,
     ) -> pd.DataFrame:
         """Ghep ten giai dau va diem Elo gan nhat truoc ngay thi dau."""
-        raise NotImplementedError("Chua cai dat ghep_elo_vao_tran_dau.")
+        for bang, ds_cot in [(df_tran, self.COT_TRAN_DAU), (df_elo, self.COT_ELO), (df_giai, self.COT_GIAI_DAU)]:
+            if bang is None or bang.empty:
+                raise LoiBangRong("Bang du lieu dau vao bi rong")
+            cot_thieu = [cot for cot in ds_cot if cot not in bang.columns]
+            if cot_thieu:
+                raise LoiThieuCot(f"Thieu cot bat buoc: {', '.join(cot_thieu)}")
+
+        ghep = df_tran.copy()
+        elo = df_elo[self.COT_ELO].copy()
+        self._so_tran_truoc_ghep = len(ghep)
+
+        tra_giai = dict(zip(df_giai["ma_giai"], df_giai["ten_giai"]))
+        ghep["ten_giai"] = ghep["ma_giai"].map(tra_giai)
+
+        ghep["ngay_thi_dau"] = pd.to_datetime(ghep["ngay_thi_dau"], errors="coerce")
+        ghep = ghep.dropna(subset=["ngay_thi_dau"])
+        ghep = ghep.sort_values("ngay_thi_dau").reset_index(drop=True)
+
+        elo["ngay_elo"] = pd.to_datetime(elo["ngay_elo"], errors="coerce")
+        elo = elo.dropna(subset=["ngay_elo", "diem_elo"])
+        elo = elo.sort_values("ngay_elo").reset_index(drop=True)
+
+        for cot_doi, cot_elo_moi in [("doi_nha_chuan", "elo_chu_nha"), ("doi_khach_chuan", "elo_doi_khach")]:
+            ghep = ghep.sort_values("ngay_thi_dau").reset_index(drop=True)
+            ghep = pd.merge_asof(
+                ghep, elo, left_on="ngay_thi_dau", right_on="ngay_elo",
+                left_by=cot_doi, right_by="ten_clb_chuan", direction="backward",
+            )
+            ghep = ghep.rename(columns={"diem_elo": cot_elo_moi})
+            ghep = ghep.drop(columns=["ngay_elo", "ten_clb_chuan"])
+
+        ghep = ghep.dropna(subset=["elo_chu_nha", "elo_doi_khach"]).reset_index(drop=True)
+        self._so_tran_sau_ghep = len(ghep)
+        self._df_ket_qua = ghep
+
+        if self.ty_le_khop_elo < self.ty_le_khop_toi_thieu:
+            raise LoiGhepBang(f"Ty le khop Elo {self.ty_le_khop_elo:.2%} thap hon nguong {self.ty_le_khop_toi_thieu:.2%}.")
+
+        return ghep
+
+
 
     def tao_dac_trung_cua_duoi(self, df_hop_nhat: pd.DataFrame) -> pd.DataFrame:
         """Tao cac cot chenh lech Elo va ket qua doi cua duoi."""
