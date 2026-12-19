@@ -215,7 +215,7 @@ class BoPhanTichElo:
             if du_lieu[cot].isna().all():
                 raise LoiBangRong(f"Cot gom nhom '{cot}' toan gia tri thieu.")
         dong_ket_qua = []
-        for khoa, nhom_df in du_lieu.groupby(du_lieu_nhom, observed = False):
+        for khoa, nhom_df in du_lieu.groupby(ds_cot_nhom, observed = False):
             if nhom_df.empty:
                 continue
             so_tran = len(nhom_df)
@@ -228,7 +228,7 @@ class BoPhanTichElo:
             dong["so_tran"] = so_tran
             dong["ty_le_giu_sach_luoi"] = round(float(nhom_df["cua_duoi_giu_sach_luoi"].sum()) / so_tran * 100, 2)
             dong["ty_le_thang"] = round(float(nhom_df["cua_duoi_thang"].sum()) / so_tran * 100, 2)
-            ty_le_hoa"] = round(float(nhom_df["cua_duoi_hoa"].sum()) / so_tran * 100, 2)
+            dong["ty_le_hoa"] = round(float(nhom_df["cua_duoi_hoa"].sum()) / so_tran * 100, 2)
             dong["ban_thua_tb"] = round(float(nhom_df["ban_thua_cua_duoi"].sum()) / so_tran, 2)
             dong["chenh_lech_elo_tb"] = round(float(nhom_df["chenh_lech_elo"].sum()) / so_tran, 2)
 
@@ -238,7 +238,35 @@ class BoPhanTichElo:
 
     def thong_ke_loi_the_san_nha(self, df: pd.DataFrame) -> pd.DataFrame:
         """So sanh ty le thang san nha vs san khach theo nhom Elo."""
-        raise NotImplementedError("Chua cai dat thong_ke_loi_the_san_nha.")
+        bang = self.tong_hop_theo_nhom(df, ["nhom_chenh_lech_elo", "cua_duoi_san_nha"])
+
+        tra_cuu = {}
+        for nhom, san_nha, so_tran, tl_thang in zip(
+            bang["nhom_chenh_lech_elo"],
+            bang["cua_duoi_san_nha"],
+            bang["so_tran"],
+            bang["ty_le_thang"],
+        ):
+            tra_cuu[(nhom, bool(san_nha))] = (int(so_tran), float(tl_thang))
+
+        dong_ket_qua = []
+        for nhom in self.nhan_nhom_elo:
+            so_tran_nha, tl_nha = tra_cuu.get((nhom, True), (0, 0.0))
+            so_tran_khach, tl_khach = tra_cuu.get((nhom, False), (0, 0.0))
+            if so_tran_nha == 0 and so_tran_khach == 0:
+                continue
+            dong_ket_qua.append(
+                {
+                    "nhom_chenh_lech_elo": nhom,
+                    "so_tran_san_nha": so_tran_nha,
+                    "so_tran_san_khach": so_tran_khach,
+                    "ty_le_thang_san_nha": tl_nha,
+                    "ty_le_thang_san_khach": tl_khach,
+                    "chenh_lech_diem_phan_tram": round(tl_nha - tl_khach, 2),
+                }
+            )
+
+        return pd.DataFrame(dong_ket_qua)
 
     def tra_loi_cau_hoi_nghien_cuu(self, df: pd.DataFrame) -> dict[str, object]:
         """Tinh cac chi so chinh tra loi cau hoi nghien cuu."""
