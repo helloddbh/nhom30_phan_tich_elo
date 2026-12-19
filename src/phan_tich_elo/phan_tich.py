@@ -241,13 +241,13 @@ class BoPhanTichElo:
         bang = self.tong_hop_theo_nhom(df, ["nhom_chenh_lech_elo", "cua_duoi_san_nha"])
 
         tra_cuu = {}
-        for nhom, san_nha, so_tran, tl_thang in zip(
+        for nhom, cd_san_nha, so_tran, tl_thang in zip(
             bang["nhom_chenh_lech_elo"],
             bang["cua_duoi_san_nha"],
             bang["so_tran"],
             bang["ty_le_thang"],
         ):
-            tra_cuu[(nhom, bool(san_nha))] = (int(so_tran), float(tl_thang))
+            tra_cuu[(nhom, bool(cd_san_nha))] = (int(so_tran), float(tl_thang))
 
         dong_ket_qua = []
         for nhom in self.nhan_nhom_elo:
@@ -265,12 +265,54 @@ class BoPhanTichElo:
                     "chenh_lech_diem_phan_tram": round(tl_nha - tl_khach, 2),
                 }
             )
-
         return pd.DataFrame(dong_ket_qua)
 
     def tra_loi_cau_hoi_nghien_cuu(self, df: pd.DataFrame) -> dict[str, object]:
         """Tinh cac chi so chinh tra loi cau hoi nghien cuu."""
-        raise NotImplementedError("Chua cai dat tra_loi_cau_hoi_nghien_cuu.")
+        if df is None or df.empty:
+            raise LoiBangRong("Thieu du lieu dau vao.")
+        du_cot = all(cot in df.columns for cot in self.COT_DAC_TRUNG_DAY_DU)
+        du_lieu = df.copy() if du_cot else self.tao_dac_trung_cua_duoi(df)
+        
+        bang_elo = self.tong_hop_theo_nhom(du_lieu, ["nhom_chenh_lech_elo"])
+        ds_sach_luoi = list(bang_elo["ty_le_giu_sach_luoi"])
+        sach_luoi_thap_nhat = float(ds_sach_luoi[0])
+        sach_luoi_cao_nhat = float(ds_sach_luoi[-1])
+        muc_giam_sach_luoi = round(sach_luoi_thap_nhat - sach_luoi_cao_nhat, 2)
+        
+        bang_sn = self.tong_hop_theo_nhom(du_lieu, ["cua_duoi_san_nha"])
+        tra_san = dict(zip(bang_sn["cua_duoi_san_nha"], bang_sn["ty_le_thang"]))
+        tl_nha = float(tra_san.get(True, 0.0))
+        tl_khach = float(tra_san.get(False, 0.0))
+        muc_tang_san_nha = round(tl_nha - tl_khach, 2)
+
+        giai_cao_nhat = "Khong xac dinh"
+        if "ten_giai" in du_lieu.columns and not du_lieu["ten_giai"].isna().all():
+            bang_giai = self.tong_hop_theo_nhom(du_lieu, ["ten_giai", "cua_duoi_san_nha"])
+            tra_giai = {}
+            for ten, san_nha, tl_thang in zip(
+                bang_giai["ten_giai"],
+                bang_giai["cua_duoi_san_nha"],
+                bang_giai["ty_le_thang"],
+            ):
+                tra_giai[(ten, bool(san_nha))] = float(tl_thang)
+
+            loi_the_cao_nhat = None
+            for ten in bang_giai["ten_giai"].unique():
+                hieu_so = tra_giai.get((ten, True), 0.0) - tra_giai.get((ten, False), 0.0)
+                if loi_the_cao_nhat is None or hieu_so > loi_the_cao_nhat:
+                    loi_the_cao_nhat = hieu_so
+                    giai_cao_nhat = str(ten)
+        return {
+            "tong_so_tran_phan_tich": len(du_lieu),
+            "ty_le_sach_luoi_nhom_thap_nhat_pct": sach_luoi_thap_nhat,
+            "ty_le_sach_luoi_nhom_cao_nhat_pct": sach_luoi_cao_nhat,
+            "muc_giam_sach_luoi_pp": muc_giam_sach_luoi,
+            "ty_le_thang_cua_duoi_san_nha_pct": tl_nha,
+            "ty_le_thang_cua_duoi_san_khach_pct": tl_khach,
+            "muc_tang_loi_the_san_nha_pp": muc_tang_san_nha,
+            "giai_dau_loi_the_san_nha_cao_nhat": giai_cao_nhat,
+        }
 
 
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
