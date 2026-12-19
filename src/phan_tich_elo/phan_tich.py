@@ -327,4 +327,4 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     """Tinh cac con so chinh tra loi cau hoi phan tich cua do an."""
     bo_phan_tich = BoPhanTichElo(CauHinh.mac_dinh())
     return bo_phan_tich.tra_loi_cau_hoi_nghien_cuu(df)
-    
+        
