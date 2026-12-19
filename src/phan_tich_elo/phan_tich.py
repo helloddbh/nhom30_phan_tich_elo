@@ -10,8 +10,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-if TYPE_CHECKING:
-    from .cau_hinh import CauHinh
+from .cau_hinh import CauHinh
 
 from .lop_co_so import (
     LoiBangRong,
@@ -59,17 +58,19 @@ class BoPhanTichElo:
     def __init__(self, cau_hinh: CauHinh) -> None:
         """Khoi tao bo phan tich tu cau hinh."""
         self.cau_hinh = cau_hinh
-        if isinstance(cau_hinh, dict):
+        if isinstance(cau_hinh, CauHinh):
+            moc_elo = cau_hinh.moc_chenh_lech_elo
+            nhan_elo = cau_hinh.nhan_nhom_elo
+            ty_le_min = cau_hinh.ty_le_khop_toi_thieu
+        elif isinstance(cau_hinh, dict):
             nhom_pt = cau_hinh.get("phan_tich")
-        elif hasattr(cau_hinh, "phan_tich"):
-            nhom_pt = cau_hinh.phan_tich
+            if not isinstance(nhom_pt, dict):
+                raise LoiCauHinh("thieu nhom 'phan_tich' trong cau hinh")
+            moc_elo = nhom_pt.get("moc_chenh_lech_elo")
+            nhan_elo = nhom_pt.get("nhan_nhom_elo")
+            ty_le_min = nhom_pt.get("ty_le_khop_toi_thieu")
         else:
-            nhom_pt = None
-        if not isinstance(nhom_pt, dict):
-            raise LoiCauHinh("thieu nhom 'phan_tich' trong cau hinh")
-        moc_elo = nhom_pt.get("moc_chenh_lech_elo")
-        nhan_elo = nhom_pt.get("nhan_nhom_elo")
-        ty_le_min = nhom_pt.get("ty_le_khop_toi_thieu")
+            raise LoiCauHinh("cau_hinh phai la CauHinh hoac dict")
         if ( not isinstance(moc_elo, list) or not isinstance(nhan_elo, list) or len(moc_elo) != len(nhan_elo) + 1):
             raise LoiCauHinh("sai cac dieu kien o muc ghep elo")
         else:
@@ -193,7 +194,7 @@ class BoPhanTichElo:
         df= df.dropna(subset=self.COT_DAC_TRUNG_CO_BAN)
         df = df[df["elo_chu_nha"] != df["elo_doi_khach"]].copy()
         if df.empty:
-                raise LoiBangRong("Bang hop nhat bi trong")
+            raise LoiBangRong("Bang hop nhat bi trong")
         df["chenh_lech_elo"] = (df["elo_chu_nha"] - df["elo_doi_khach"]).abs()
         df["nhom_chenh_lech_elo"] = pd.cut(df["chenh_lech_elo"], bins=self.moc_chenh_lech_elo, labels=self.nhan_nhom_elo, include_lowest=False,)
         df = self.xac_dinh_ket_qua_cua_duoi(df).reset_index(drop = True)
@@ -305,21 +306,25 @@ class BoPhanTichElo:
                     giai_cao_nhat = str(ten)
         return {
             "tong_so_tran_phan_tich": len(du_lieu),
-            "ty_le_sach_luoi_nhom_thap_nhat_pct": sach_luoi_thap_nhat,
-            "ty_le_sach_luoi_nhom_cao_nhat_pct": sach_luoi_cao_nhat,
-            "muc_giam_sach_luoi_pp": muc_giam_sach_luoi,
-            "ty_le_thang_cua_duoi_san_nha_pct": tl_nha,
-            "ty_le_thang_cua_duoi_san_khach_pct": tl_khach,
-            "muc_tang_loi_the_san_nha_pp": muc_tang_san_nha,
+            "ty_le_sach_luoi_nhom_thap_nhat": sach_luoi_thap_nhat,
+            "ty_le_sach_luoi_nhom_cao_nhat": sach_luoi_cao_nhat,
+            "muc_giam_sach_luoi": muc_giam_sach_luoi,
+            "ty_le_thang_cua_duoi_san_nha": tl_nha,
+            "ty_le_thang_cua_duoi_san_khach": tl_khach,
+            "muc_tang_loi_the_san_nha": muc_tang_san_nha,
             "giai_dau_loi_the_san_nha_cao_nhat": giai_cao_nhat,
         }
 
 
-def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+def tong_hop(df: pd.DataFrame, ds_cot_nhom: list[str]) -> pd.DataFrame:
     """Tong hop thong ke mo ta theo danh sach cot chi dinh."""
-    raise NotImplementedError("Chua cai dat tong_hop.")
+    bo_phan_tich = BoPhanTichElo(CauHinh.mac_dinh())
+    return bo_phan_tich.tong_hop_theo_nhom(df, ds_cot_nhom )
+    
 
 
 def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     """Tinh cac con so chinh tra loi cau hoi phan tich cua do an."""
-    raise NotImplementedError("Chua cai dat tra_loi_cau_hoi.")
+    bo_phan_tich = BoPhanTichElo(CauHinh.mac_dinh())
+    return bo_phan_tich.tra_loi_cau_hoi_nghien_cuu(df)
+    
