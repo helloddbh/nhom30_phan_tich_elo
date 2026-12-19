@@ -161,7 +161,8 @@ class BoPhanTichElo:
             ghep = ghep.sort_values("ngay_thi_dau").reset_index(drop=True)
             ghep = pd.merge_asof(
                 ghep, elo, left_on="ngay_thi_dau", right_on="ngay_elo",
-                left_by=cot_doi, right_by="ten_clb_chuan", direction="backward",
+                left_by=cot_doi, right_by="ten_clb_chuan", 
+                direction="backward",
             )
             ghep = ghep.rename(columns={"diem_elo": cot_elo_moi})
             ghep = ghep.drop(columns=["ngay_elo", "ten_clb_chuan"])
@@ -171,7 +172,7 @@ class BoPhanTichElo:
         self._df_ket_qua = ghep
 
         if self.ty_le_khop_elo < self.ty_le_khop_toi_thieu:
-            raise LoiGhepBang(f"Ty le khop Elo {self.ty_le_khop_elo:.2%} thap hon nguong {self.ty_le_khop_toi_thieu:.2%}.")
+            raise LoiGhepBang(f"Ty le khop elo {self.ty_le_khop_elo:.2%} thap hon nguong {self.ty_le_khop_toi_thieu:.2%}.")
 
         return ghep
 
@@ -200,11 +201,40 @@ class BoPhanTichElo:
         return df
         
 
-    def tong_hop_theo_nhom(
-        self, df: pd.DataFrame, theo: list[str]
-    ) -> pd.DataFrame:
+    def tong_hop_theo_nhom(self, df: pd.DataFrame, ds_cot_nhom: list[str]) -> pd.DataFrame:
         """Tong hop thong ke mo ta doi cua duoi theo cac cot chi dinh."""
-        raise NotImplementedError("Chua cai dat tong_hop_theo_nhom.")
+        if not ds_cot_nhom:
+            raise LoiThieuCot("Danh sach cot gom nhom khong duoc rong.")
+        if df is None or df.empty:
+            raise LoiBangRong("Bang du lieu dau vao bi rong.")
+        du_cot = all(cot in df.columns for cot in self.COT_DAC_TRUNG_DAY_DU)
+        du_lieu = df.copy() if du_cot else self.tao_dac_trung_cua_duoi(df)
+        for cot in ds_cot_nhom:
+            if cot not in du_lieu.columns:
+                raise LoiThieuCot(f"Thieu cot gom nhom: {cot}")
+            if du_lieu[cot].isna().all():
+                raise LoiBangRong(f"Cot gom nhom '{cot}' toan gia tri thieu.")
+        dong_ket_qua = []
+        for khoa, nhom_df in du_lieu.groupby(du_lieu_nhom, observed = False):
+            if nhom_df.empty:
+                continue
+            so_tran = len(nhom_df)
+            dong = {}
+            if len(ds_cot_nhom) == 1:
+                dong[ds_cot_nhom[0]] = khoa[0] if isinstance(khoa, tuple) else khoa
+            else:
+                for ten_cot, gia_tri in zip(ds_cot_nhom, khoa):
+                    dong[ten_cot] = gia_tri
+            dong["so_tran"] = so_tran
+            dong["ty_le_giu_sach_luoi"] = round(float(nhom_df["cua_duoi_giu_sach_luoi"].sum()) / so_tran * 100, 2)
+            dong["ty_le_thang"] = round(float(nhom_df["cua_duoi_thang"].sum()) / so_tran * 100, 2)
+            ty_le_hoa"] = round(float(nhom_df["cua_duoi_hoa"].sum()) / so_tran * 100, 2)
+            dong["ban_thua_tb"] = round(float(nhom_df["ban_thua_cua_duoi"].sum()) / so_tran, 2)
+            dong["chenh_lech_elo_tb"] = round(float(nhom_df["chenh_lech_elo"].sum()) / so_tran, 2)
+
+            dong_ket_qua.append(dong)
+
+        return pd.DataFrame(dong_ket_qua)
 
     def thong_ke_loi_the_san_nha(self, df: pd.DataFrame) -> pd.DataFrame:
         """So sanh ty le thang san nha vs san khach theo nhom Elo."""
