@@ -111,7 +111,7 @@ class BoPhanTichElo:
     @staticmethod
     def xac_dinh_ket_qua_cua_duoi(df: pd.DataFrame) -> pd.DataFrame:
         """Xac dinh vi tri san va ket qua thi dau cua doi cua duoi."""
-        cot_thieu =  cot_thieu = [cot for cot in BoPhanTichElo.COT_DAC_TRUNG_CO_BAN  if cot not in df.columns]
+        cot_thieu = [cot for cot in BoPhanTichElo.COT_DAC_TRUNG_CO_BAN  if cot not in df.columns]
             #COT_DAC_TRUNG_CO_BAN = elo_chu_nha, elo_doi_khach, ban_thang_nha, ban_thang_khach        
         if cot_thieu:
             raise LoiThieuCot(f"Thieu cot bat buoc: {', '.join(cot_thieu)}")
@@ -250,8 +250,13 @@ class BoPhanTichElo:
         ):
             tra_cuu[(nhom, bool(cd_san_nha))] = (int(so_tran), float(tl_thang))
 
+        ds_nhom = list(self.nhan_nhom_elo)
+        for nhom in bang["nhom_chenh_lech_elo"].unique():
+            if nhom not in ds_nhom:
+                ds_nhom.append(nhom)
+
         dong_ket_qua = []
-        for nhom in self.nhan_nhom_elo:
+        for nhom in ds_nhom:
             so_tran_nha, tl_nha = tra_cuu.get((nhom, True), (0, 0.0))
             so_tran_khach, tl_khach = tra_cuu.get((nhom, False), (0, 0.0))
             if so_tran_nha == 0 and so_tran_khach == 0:
@@ -327,4 +332,4 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     """Tinh cac con so chinh tra loi cau hoi phan tich cua do an."""
     bo_phan_tich = BoPhanTichElo(CauHinh.mac_dinh())
     return bo_phan_tich.tra_loi_cau_hoi_nghien_cuu(df)
-        
+
