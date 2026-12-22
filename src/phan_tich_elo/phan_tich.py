@@ -202,29 +202,29 @@ class BoPhanTichElo:
         return df
         
 
-    def tong_hop_theo_nhom(self, df: pd.DataFrame, ds_cot_nhom: list[str]) -> pd.DataFrame:
+    def tong_hop_theo_nhom(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         """Tong hop thong ke mo ta doi cua duoi theo cac cot chi dinh."""
-        if not ds_cot_nhom:
+        if not theo:
             raise LoiThieuCot("Danh sach cot gom nhom khong duoc rong.")
         if df is None or df.empty:
             raise LoiBangRong("Bang du lieu dau vao bi rong.")
         du_cot = all(cot in df.columns for cot in self.COT_DAC_TRUNG_DAY_DU)
         du_lieu = df.copy() if du_cot else self.tao_dac_trung_cua_duoi(df)
-        for cot in ds_cot_nhom:
+        for cot in theo:
             if cot not in du_lieu.columns:
                 raise LoiThieuCot(f"Thieu cot gom nhom: {cot}")
             if du_lieu[cot].isna().all():
                 raise LoiBangRong(f"Cot gom nhom '{cot}' toan gia tri thieu.")
         dong_ket_qua = []
-        for khoa, nhom_df in du_lieu.groupby(ds_cot_nhom, observed = False):
+        for khoa, nhom_df in du_lieu.groupby(theo, observed = False):
             if nhom_df.empty:
                 continue
             so_tran = len(nhom_df)
             dong = {}
-            if len(ds_cot_nhom) == 1:
-                dong[ds_cot_nhom[0]] = khoa[0] if isinstance(khoa, tuple) else khoa
+            if len(theo) == 1:
+                dong[theo[0]] = khoa[0] if isinstance(khoa, tuple) else khoa
             else:
-                for ten_cot, gia_tri in zip(ds_cot_nhom, khoa):
+                for ten_cot, gia_tri in zip(theo, khoa):
                     dong[ten_cot] = gia_tri
             dong["so_tran"] = so_tran
             dong["ty_le_giu_sach_luoi"] = round(float(nhom_df["cua_duoi_giu_sach_luoi"].sum()) / so_tran * 100, 2)
@@ -321,10 +321,10 @@ class BoPhanTichElo:
         }
 
 
-def tong_hop(df: pd.DataFrame, ds_cot_nhom: list[str]) -> pd.DataFrame:
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
     """Tong hop thong ke mo ta theo danh sach cot chi dinh."""
     bo_phan_tich = BoPhanTichElo(CauHinh.mac_dinh())
-    return bo_phan_tich.tong_hop_theo_nhom(df, ds_cot_nhom )
+    return bo_phan_tich.tong_hop_theo_nhom(df, theo )
     
 
 
