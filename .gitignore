@@ -9,9 +9,7 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Du lieu thô, trung gian, du lieu sach sinh ra va ket qua chay
-data/raw/*
-!data/raw/.gitkeep
+# Du lieu trung gian, du lieu sach sinh ra va ket qua chay
 data/interim/*
 !data/interim/.gitkeep
 data/processed/*
