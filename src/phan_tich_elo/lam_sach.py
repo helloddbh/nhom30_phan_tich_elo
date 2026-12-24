@@ -1,12 +1,4 @@
-"""Bộ làm sạch dữ liệu cho đồ án phân tích Elo CLB.
-
-Ba bảng thô:
-    - giải đấu  (competitions.csv): competition_id, name, type, ...
-    - trận đấu  (games.csv):        game_id, competition_id, date, home_club_name, ...
-    - Elo       (EloRatings.csv):   date, club, country, elo
-
-Nguyên tắc: không ghi tệp, không sửa DataFrame đầu vào, gọi 2 lần cho kết quả bằng nhau.
-"""
+"""Bộ làm sạch dữ liệu giải đấu, trận đấu và Elo cho đồ án phân tích Elo CLB."""
 
 import json
 import re
@@ -22,11 +14,11 @@ from src.phan_tich_elo.cau_hinh import CauHinh
 # ----------------------------------------------------------------------
 # Ngoại lệ
 # ----------------------------------------------------------------------
-class DuLieuRongError(ValueError):
+class LoiBangRong(ValueError):
     """Bảng đầu vào rỗng (không có dòng hoặc không có cột)."""
 
 
-class ThieuCotError(ValueError):
+class LoiThieuCot(ValueError):
     """Bảng thiếu cột bắt buộc, hoặc có cột toàn giá trị thiếu."""
 
 
@@ -90,6 +82,20 @@ def _dem_o_thieu(df: pd.DataFrame) -> int:
     return tong
 
 
+def _loai_kieu(s: pd.Series) -> str:
+    """Gộp object / string / str thành 'chu' để so kiểu không phụ thuộc phiên bản pandas."""
+    return "chu" if _la_cot_chu(s) else str(s.dtype)
+
+
+def _so_gia_tri_khac(s: pd.Series) -> int:
+    """Số giá trị chữ khác nhau (giữ nguyên khoảng trắng), không tính ô trống."""
+    s = s.dropna()
+    s = s[s.map(lambda x: isinstance(x, str))]
+    if s.empty:
+        return 0
+    return int(s[~s.str.strip().str.lower().isin(GIA_TRI_TRONG)].nunique())
+
+
 def nan_thanh_none(df: pd.DataFrame) -> pd.DataFrame:
     """Đổi ô trống thành None. Dùng ở bước xuất dữ liệu (cột số sẽ thành object)."""
     return df.astype(object).where(df.notna(), None)
@@ -120,15 +126,17 @@ class BoLamSachDuLieu:
 
     @staticmethod
     def _nap_tu_dien(cau_hinh) -> dict[str, str]:
-        """Lấy từ điển ánh xạ tên CLB (chỉ ĐỌC tệp, không ghi).
-
-        Thứ tự ưu tiên: cau_hinh.anh_xa_clb (dict) -> cau_hinh.duong_dan_anh_xa_clb
-        (đường dẫn json) -> data/external/anh_xa_clb.json mặc định -> rỗng.
-        """
+        """Lấy từ điển ánh xạ tên CLB từ cấu hình hoặc từ tệp json (chỉ đọc, không ghi)."""
         truc_tiep = getattr(cau_hinh, "anh_xa_clb", None)
         if isinstance(truc_tiep, dict):
             return dict(truc_tiep)
-        duong_dan = getattr(cau_hinh, "duong_dan_anh_xa_clb", None) or DUONG_DAN_ANH_XA_MAC_DINH
+        duong_dan = DUONG_DAN_ANH_XA_MAC_DINH
+        lay_duong_dan = getattr(cau_hinh, "lay_duong_dan", None)
+        if callable(lay_duong_dan):
+            try:
+                duong_dan = lay_duong_dan("anh_xa_clb")
+            except Exception:  # cấu hình chưa có khoá này -> dùng đường dẫn mặc định
+                pass
         try:
             with open(duong_dan, encoding="utf-8") as f:
                 return dict(json.load(f))
@@ -143,8 +151,7 @@ class BoLamSachDuLieu:
         ten: str,
         tu_dien_anh_xa: dict[str, str] | None = None
     ) -> str:
-        """Bỏ dấu (unicodedata), bỏ tiền/hậu tố FC, CF, SC, Football Club, viết thường,
-        cắt khoảng trắng, rồi tra từ điển ánh xạ (nếu có). Giá trị trống trả về ''."""
+        """Chuẩn hoá tên CLB (bỏ dấu, bỏ FC/CF/SC/Football Club, viết thường) rồi tra từ điển ánh xạ."""
         khoa = _lam_phang(ten)
         if tu_dien_anh_xa:
             tra = {_lam_phang(k): _lam_phang(v) for k, v in tu_dien_anh_xa.items()}
@@ -166,13 +173,13 @@ class BoLamSachDuLieu:
     @staticmethod
     def _kiem_tra_khong_rong(df: pd.DataFrame) -> None:
         if df is None or df.shape[0] == 0 or df.shape[1] == 0:
-            raise DuLieuRongError("Bảng đầu vào rỗng (không có dòng hoặc không có cột).")
+            raise LoiBangRong("Bảng đầu vào rỗng (không có dòng hoặc không có cột).")
 
     @staticmethod
     def _kiem_tra_cot(df: pd.DataFrame, cot_bat_buoc, ten_bang: str) -> None:
         thieu = [c for c in cot_bat_buoc if c not in df.columns]
         if thieu:
-            raise ThieuCotError(
+            raise LoiThieuCot(
                 f"Bảng {ten_bang} thiếu cột {thieu}. Cột hiện có: {list(df.columns)}"
             )
 
@@ -192,7 +199,7 @@ class BoLamSachDuLieu:
 
         toan_thieu = [c for c in d.columns if d[c].isna().all()]
         if toan_thieu:
-            raise ThieuCotError(f"Cột toàn giá trị thiếu: {toan_thieu}")
+            raise LoiThieuCot(f"Cột toàn giá trị thiếu: {toan_thieu}")
 
         return d.drop_duplicates().reset_index(drop=True)
 
@@ -304,24 +311,21 @@ class BoLamSachDuLieu:
         truoc: pd.DataFrame,
         sau: pd.DataFrame
     ) -> dict[str, int]:
-        """4 con số mô tả việc làm sạch đã xử lý:
-
-        gia_tri_thieu       : số ô thiếu trong `truoc` (kể cả ô chữ rỗng, 'nan', 'N/A'...)
-        ban_ghi_trung       : số dòng trùng hoàn toàn trong `truoc`
-        kieu_sai            : số cột chung có kiểu dữ liệu khác nhau giữa `truoc` và `sau`
-        danh_muc_chuan_hoa  : số giá trị khác nhau đã được gộp lại ở các cột chữ chung
-                              (tổng nunique(truoc) - nunique(sau), mỗi cột tính phần dương)
-        """
+        """Đếm ô thiếu, bản ghi trùng, cột đổi kiểu và biến thể tên được gộp giữa bảng trước và sau khi làm sạch."""
         chung = [c for c in truoc.columns if c in sau.columns]
-        kieu_sai = sum(str(truoc[c].dtype) != str(sau[c].dtype) for c in chung)
+        kieu_sai = sum(_loai_kieu(truoc[c]) != _loai_kieu(sau[c]) for c in chung)
         gop = 0
         for c in chung:
             if _la_cot_chu(truoc[c]) and _la_cot_chu(sau[c]):
-                gop += max(0, int(truoc[c].nunique()) - int(sau[c].nunique()))
+                gop += max(0, _so_gia_tri_khac(truoc[c]) - _so_gia_tri_khac(sau[c]))
         return {
+            # số ô thiếu của bảng trước (kể cả ô chữ rỗng, 'nan', 'N/A')
             "gia_tri_thieu": int(_dem_o_thieu(truoc)),
+            # số dòng trùng hoàn toàn của bảng trước
             "ban_ghi_trung": int(truoc.duplicated().sum()),
+            # số cột chung bị đổi kiểu dữ liệu
             "kieu_sai": int(kieu_sai),
+            # số biến thể giá trị chữ được gộp lại, ví dụ 'Chelsea' và 'Chelsea  '
             "danh_muc_chuan_hoa": int(gop),
         }
 
@@ -340,7 +344,7 @@ class BoLamSachDuLieu:
 # Hai hàm công khai (vỏ mỏng)
 # ----------------------------------------------------------------------
 def _bo_mac_dinh() -> BoLamSachDuLieu:
-    return BoLamSachDuLieu(CauHinh())
+    return BoLamSachDuLieu(CauHinh.mac_dinh())
 
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
