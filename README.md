@@ -12,10 +12,10 @@ Trong các trận đấu thuộc 7 giải vô địch quốc gia hạng cao nh�
 
 | Tệp | Nguồn | Mô tả | Giấy phép |
 | :--- | :--- | :--- | :--- |
-| `data/raw/games.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Kết quả các trận đấu bóng đá (88.958 dòng thô) | 
-| `data/raw/competitions.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Thông tin mã giải, tên giải, quốc gia (65 dòng) | 
-| `data/raw/EloRatings.csv` | ClubElo (Kaggle — Club Football Match Data / ClubElo) | Chuỗi thời gian điểm sức mạnh Elo theo CLB và ngày (273.972 dòng) |
-| `data/external/anh_xa_clb.json` | Nhóm 30 tổng hợp từ khảo sát dữ liệu | Bảng ánh xạ tên CLB bị lệch giữa Transfermarkt và ClubElo | 
+| `data/raw/games.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Kết quả các trận đấu bóng đá (88.958 dòng thô) | Cấp phép cho học tập |
+| `data/raw/competitions.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Thông tin mã giải, tên giải, quốc gia (65 dòng) | Cấp phép cho học tập |
+| `data/raw/EloRatings.csv` | ClubElo (Kaggle — Club Football Match Data / ClubElo) | Chuỗi thời gian điểm sức mạnh Elo theo CLB và ngày (273.972 dòng) | Cấp phép cho học tập |
+| `data/external/anh_xa_clb.json` | Nhóm 30 tổng hợp từ khảo sát dữ liệu | Bảng ánh xạ tên CLB bị lệch giữa Transfermarkt và ClubElo | Cấp phép cho học tập |
 
 
 ## Cach chay
@@ -34,8 +34,8 @@ pip install -r requirements.txt
 ```powershell
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
-
-Hoặc chạy riêng từng giai đoạn:
+ 
+ Chạy riêng từng giai đoạn:
 ```powershell
 python chay.py --giai-doan nap
 python chay.py --giai-doan lam-sach
@@ -43,7 +43,7 @@ python chay.py --giai-doan phan-tich
 python chay.py --giai-doan bieu-do
 ```
 
-### 4. Chạy kiểm thử tự động (không cần mạng và không cần tệp trong `data/`)
+### 4. Chạy kiểm thử tự động 
 ```powershell
 pytest -q
 ```
@@ -61,8 +61,8 @@ nhom30_phan_tich_elo/
 |-- data/
 |   |-- raw/                         # Dữ liệu gốc (CHỈ ĐỌC): games.csv, competitions.csv, EloRatings.csv
 |   |-- external/                    # anh_xa_clb.json (bảng ánh xạ tên CLB)
-|   |-- interim/                     # Dữ liệu sạch từng bảng (sinh từ mã)
-|   `-- processed/                   # du_lieu_sach.csv đã ghép Elo (sinh từ mã)
+|   |-- interim/                     # Dữ liệu sạch từng bảng (sinh từ code)
+|   `-- processed/                   # du_lieu_sach.csv đã ghép Elo (sinh từ code)
 |-- src/
 |   `-- phan_tich_elo/
 |       |-- __init__.py              # Xuất 6 hàm công khai vỏ mỏng
@@ -73,7 +73,7 @@ nhom30_phan_tich_elo/
 |       |-- phan_tich.py             # Lớp ghép Elo, tạo đặc trưng và thống kê mô tả
 |       `-- bieu_do.py               # Lớp vẽ 6 biểu đồ PNG (>= 150 dpi) và hàm ve_bieu_do
 |-- tests/
-|   |-- du_lieu_mau/                 # Tệp CSV mẫu nhỏ (< 100 KB) chạy offline
+|   |-- du_lieu_mau/                 # Tệp CSV mẫu nhỏ (< 100 KB) chạy off
 |   |-- test_nap.py
 |   |-- test_lam_sach.py
 |   |-- test_phan_tich.py
@@ -102,6 +102,7 @@ nhom30_phan_tich_elo/
 | `LoiBangRong` | `src/phan_tich_elo/lop_co_so.py` | Ngoại lệ khi bảng rỗng hoặc cột bắt buộc toàn giá trị thiếu. |
 | `LoiGhepBang` | `src/phan_tich_elo/lop_co_so.py` | Ngoại lệ khi tỷ lệ khớp Elo sau ghép thấp hơn ngưỡng cấu hình. |
 | `NguonDuLieu` | `src/phan_tich_elo/lop_co_so.py` | Lớp trừu tượng (`ABC`) định nghĩa giao diện đọc và kiểm tra cho mọi nguồn dữ liệu. |
+| `NapAnhXaJson` | `src/phan_tich_elo/nap.py` | Lớp con kế thừa `NguonDuLieu` nạp tệp ánh xạ tên CLB dạng JSON thành bảng tra cứu. |
 | `CauHinh` | `src/phan_tich_elo/cau_hinh.py` | Đọc, kiểm tra tính hợp lệ và cung cấp tham số từ `cau_hinh.yaml`. |
 | `NguonCSV` | `src/phan_tich_elo/nap.py` | Lớp trung gian kế thừa `NguonDuLieu` để đọc tệp CSV và kiểm tra cột bắt buộc. |
 | `NapTranDau` | `src/phan_tich_elo/nap.py` | Lớp con nạp bảng trận đấu `games.csv` theo lược đồ cột bắt buộc. |
@@ -119,21 +120,21 @@ Số liệu đối chiếu trực tiếp từ `thong_ke_lam_sach`, `lam_sach.py`
 
 | Khuyết tật gặp phải | Cách xử lý | Lý do |
 | :--- | :--- | :--- |
-| Giá trị thiếu và bản ghi ngoài phạm vi (81.774 ô thiếu; loại 55.355 trận ngoài phạm vi) | Chuẩn hóa chuỗi rỗng/`"nan"`/`"N/A"` thành `NaN`; lọc đúng 7 giải (`GB1`, `ES1`, `IT1`, `L1`, `FR1`, `NL1`, `PO1`); loại trận thiếu cột bắt buộc, tỷ số âm/không nguyên, hoặc hai đội trùng mã (`home_club_id == away_club_id`), và điểm Elo `<= 0`. | Điền bù tỷ số hay ngày thi đấu bằng giá trị giả sẽ làm sai lệch kết quả thắng/thua và giữ sạch lưới; nếu không lọc giải sẽ bị lẫn các trận cúp và giải ngoài phạm vi đề tài. |
-| Bản ghi trùng (0 dòng trùng hoàn toàn trong `games.csv` thô) | Gọi `drop_duplicates` chung, sau đó khử trùng theo `game_id` (`keep="first"`), `competition_id` (`keep="first"`) và `(club, date)` (`keep="last"`). | Tránh nhân đôi trọng số của cùng một trận đấu và tránh xung đột nhiều mốc Elo cùng ngày của một CLB khi ghép bảng. |
-| Kiểu dữ liệu sai (1 cột ngày ở dạng chuỗi trong `games.csv` và 1 cột trong `EloRatings.csv`) | Ép cột `date` sang `datetime64` bằng `pd.to_datetime(..., errors="coerce")`, ép bàn thắng sang `int64` và điểm `elo` sang kiểu số (`pd.to_numeric`). | Bắt buộc để sắp xếp đúng thứ tự thời gian trước khi ghép Elo và thực hiện các phép tính số học chính xác. |
-| Danh mục tên CLB chưa chuẩn hóa (76.097 lượt chuẩn hóa tên CLB) | Bỏ dấu Unicode, viết thường, loại tiền/hậu tố (`FC`, `CF`, `SC`, `Football Club`...) kết hợp bảng ánh xạ `data/external/anh_xa_clb.json`. | Không dùng ánh xạ thì tỷ lệ khớp Elo giữa Transfermarkt và ClubElo chỉ đạt 11,07%; sau khi chuẩn hóa và ánh xạ, tỷ lệ khớp đạt **99,48%**. |
+| Giá trị thiếu và bản ghi ngoài phạm vi (81.774 ô thiếu; loại 55.355 trận ngoài phạm vi) | Chuẩn hóa chuỗi rỗng/`"nan"`/`"N/A"` thành `NaN`; lọc đúng 7 giải (`GB1`, `ES1`, `IT1`, `L1`, `FR1`, `NL1`, `PO1`); loại trận thiếu cột bắt buộc, tỷ số âm/không nguyên, hoặc hai đội trùng mã (home_club_id == away_club_id), và điểm Elo <= 0. | Tự điền tỷ số hay ngày thi đấu bằng giá trị khác sẽ làm sai lệch kết quả thắng/thua và giữ sạch lưới; nếu không lọc giải sẽ bị lẫn các trận cúp và giải ngoài phạm vi đề tài. |
+| Bản ghi trùng (0 dòng trùng hoàn toàn trong tệp `games.csv` thô) | Gọi `drop_duplicates` chung, sau đó khử trùng theo `game_id` (keep="first"), `competition_id` (keep="first") và `(club, date)` (keep="last"). | Tránh đếm 1 trận đấu 2 lần và tránh xung đột nhiều mốc Elo cùng ngày của một CLB khi ghép bảng. |
+| Kiểu dữ liệu sai (1 cột ngày ở dạng chuỗi trong `games.csv` và 1 cột trong `EloRatings.csv`) | Ép cột date sang datetime64 bằng `pd.to_datetime(..., errors="coerce")`, ép bàn thắng sang `int64` và điểm elo sang kiểu số (`pd.to_numeric`). | Bắt buộc để sắp xếp đúng thứ tự ngày tháng năm trước khi ghép Elo và thực hiện tính chính xác. |
+| Danh mục tên CLB chưa chuẩn hóa (76.097 lượt chuẩn hóa tên CLB) | Bỏ dấu Unicode, viết thường, loại tiền/hậu tố (`FC`, `CF`, `SC`, `Football Club`...) kết hợp bảng ánh xạ `data/external/anh_xa_clb.json`. | Không dùng ánh xạ thì tỷ lệ khớp Elo giữa Transfermarkt và ClubElo chỉ đạt 11,07% không đủ điều kiện để phân tích; sau khi chuẩn hóa và ánh xạ, tỷ lệ khớp đạt **99,48%**. |
 | Lệch mốc ngày Elo và trận hai đội bằng điểm Elo (loại 180 trận trong khâu phân tích) | Sắp xếp tăng dần theo ngày và ghép Elo 2 lượt (đội nhà, đội khách) bằng `pd.merge_asof(..., direction="backward")` lấy mốc Elo gần nhất trước hoặc trong ngày thi đấu; loại trận thiếu Elo hoặc `elo_chu_nha == elo_doi_khach`; kiểm tra ngưỡng khớp tối thiểu `85%`. | Dùng `direction="backward"` đảm bảo không rò rỉ điểm Elo tương lai sau khi trận đã đá; loại trận bằng điểm Elo vì không xác định được đội cửa dưới. |
 
 ## Ket qua chinh
 
 Toàn bộ số liệu dưới đây trùng khớp với `ket_qua/tom_tat.json` (tổng cộng **33.423 trận đấu** hợp lệ, tỷ lệ khớp Elo **99,48%**):
 
-- **Tác động của chênh lệch Elo đến tỷ lệ giữ sạch lưới của đội cửa dưới:** Giảm đều liên tục qua cả 6 mức từ **25,76%** (nhóm `0-50`) xuống còn **6,29%** (nhóm `>300`), mức giảm tổng cộng là **19,47 điểm phần trăm (pp)** (giảm hơn 4 lần). Số bàn thua trung bình tăng từ **1,36** lên **2,63** bàn/trận.
-- **Tác động của lợi thế sân nhà đến tỷ lệ thắng của đội cửa dưới:** Đội cửa dưới thắng **29,94%** khi đá sân nhà so với **17,33%** khi đá sân khách — sân nhà giúp tăng thêm **+12,61 điểm phần trăm (pp)**. Mức tăng này xuất hiện ở mọi nhóm Elo nhưng giảm dần khi chênh lệch sức mạnh lớn (từ **+16,11 pp** ở nhóm `0-50` xuống **+7,40 pp** ở nhóm `>300`).
+- **Tác động của chênh lệch Elo đến tỷ lệ giữ sạch lưới của đội cửa dưới:** Giảm đều qua cả 6 mức từ **25,76%** (nhóm `0-50`) xuống còn **6,29%** (nhóm `>300`), mức giảm tổng cộng là **19,47 điểm phần trăm** (giảm hơn 4 lần). Số bàn thua trung bình tăng từ **1,36** lên **2,63** bàn/trận.
+- **Tác động của lợi thế sân nhà đến tỷ lệ thắng của đội cửa dưới:** Đội cửa dưới thắng **29,94%** khi đá sân nhà so với **17,33%** khi đá sân khách — sân nhà giúp tăng thêm **+12,61 điểm phần trăm**. Mức tăng này xuất hiện ở mọi nhóm Elo nhưng giảm dần khi chênh lệch sức mạnh lớn (từ **+16,11 điểm phần trăm** ở nhóm `0-50` xuống **+7,40 điểm phần trăm** ở nhóm `>300`).
 - **Giải đấu có lợi thế sân nhà cho đội cửa dưới cao nhất:** **La Liga** (`laliga`).
 
-| Nhóm chênh lệch Elo | Số trận | Tỷ lệ giữ sạch lưới (%) | Tỷ lệ thắng (%) | Bàn thua TB | Thắng sân nhà (%) | Thắng sân khách (%) | Lợi thế sân nhà (pp) |
+| Nhóm chênh lệch Elo | Số trận | Tỷ lệ giữ sạch lưới (%) | Tỷ lệ thắng (%) | Bàn thua TB | Thắng sân nhà (%) | Thắng sân khách (%) | Lợi thế sân nhà (điểm phần trăm) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `0-50` | 9.236 | 25,76 | 33,02 | 1,36 | 41,11 | 25,00 | +16,11 |
 | `50-100` | 7.473 | 22,45 | 28,42 | 1,48 | 35,40 | 21,27 | +14,13 |
