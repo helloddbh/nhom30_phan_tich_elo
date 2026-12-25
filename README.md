@@ -12,16 +12,16 @@ Trong các trận đấu thuộc 7 giải vô địch quốc gia hạng cao nh�
 
 | Tệp | Nguồn | Mô tả | Giấy phép |
 | :--- | :--- | :--- | :--- |
-| `data/raw/games.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Kết quả các trận đấu bóng đá (88.958 dòng thô) | Cấp phép cho học tập |
-| `data/raw/competitions.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Thông tin mã giải, tên giải, quốc gia (65 dòng) | Cấp phép cho học tập |
-| `data/raw/EloRatings.csv` | ClubElo (Kaggle — Club Football Match Data / ClubElo) | Chuỗi thời gian điểm sức mạnh Elo theo CLB và ngày (273.972 dòng) | Cấp phép cho học tập |
-| `data/external/anh_xa_clb.json` | Nhóm 30 tổng hợp từ khảo sát dữ liệu | Bảng ánh xạ tên CLB bị lệch giữa Transfermarkt và ClubElo | Cấp phép cho học tập |
+| `data/raw/games.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Kết quả các trận đấu bóng đá (88.958 dòng thô) | CC0: Public Domain |
+| `data/raw/competitions.csv` | Transfermarkt (Kaggle — Football Data from Transfermarkt) | Thông tin mã giải, tên giải, quốc gia (65 dòng) | CC0: Public Domain |
+| `data/raw/EloRatings.csv` | ClubElo (Kaggle — Club Football Match Data / ClubElo) | Chuỗi thời gian điểm sức mạnh Elo theo CLB và ngày (273.972 dòng) | MIT License |
+| `data/external/anh_xa_clb.json` | Nhóm 30 tổng hợp từ khảo sát dữ liệu | Bảng ánh xạ tên CLB bị lệch giữa Transfermarkt và ClubElo | Nội bộ Nhóm 30 (học tập) |
 
 
 ## Cach chay
 
 ### 1. Chuẩn bị dữ liệu thô
-Tải 3 tệp `games.csv`, `competitions.csv`, `EloRatings.csv` từ các nguồn ở mục trên (hoặc lấy từ gói nộp `data/raw/`) và đặt đúng tên vào thư mục `data/raw/`.
+Ba tệp dữ liệu thô (`games.csv`, `competitions.csv`, `EloRatings.csv`) đã được đính kèm sẵn trong thư mục `data/raw/` của kho Git (chỉ đọc). Nếu tải lại từ nguồn gốc, đặt đúng tên vào `data/raw/`.
 
 ### 2. Tạo môi trường ảo và cài đặt thư viện
 ```powershell
@@ -68,12 +68,12 @@ nhom30_phan_tich_elo/
 |       |-- __init__.py              # Xuất 6 hàm công khai vỏ mỏng
 |       |-- cau_hinh.py              # Đọc và kiểm tra cau_hinh.yaml
 |       |-- lop_co_so.py             # Cây ngoại lệ riêng và lớp trừu tượng NguonDuLieu(ABC)
-|       |-- nap.py                   # Các lớp nạp CSV và hàm nap_du_lieu
+|       |-- nap.py                   # Các lớp nạp CSV/JSON và hàm nap_du_lieu
 |       |-- lam_sach.py              # Lớp làm sạch và 2 hàm lam_sach, thong_ke_lam_sach
 |       |-- phan_tich.py             # Lớp ghép Elo, tạo đặc trưng và thống kê mô tả
 |       `-- bieu_do.py               # Lớp vẽ 6 biểu đồ PNG (>= 150 dpi) và hàm ve_bieu_do
 |-- tests/
-|   |-- du_lieu_mau/                 # Tệp CSV mẫu nhỏ (< 100 KB) chạy off
+|   |-- du_lieu_mau/                 # Tệp CSV/JSON mẫu nhỏ (< 100 KB) chạy offline
 |   |-- test_nap.py
 |   |-- test_lam_sach.py
 |   |-- test_phan_tich.py
