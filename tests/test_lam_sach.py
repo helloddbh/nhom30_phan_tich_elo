@@ -88,7 +88,7 @@ def test_lam_sach_cot_toan_thieu(bo):
         lam_sach(df_rong_chu)
 
     # thiếu cột bắt buộc của bảng trận đấu
-    tran = doc_mau("tran_dau_mau.csv").drop(columns=["date"])
+    tran = doc_mau("lam_sach_tran_dau_mau.csv").drop(columns=["date"])
     with pytest.raises(LoiThieuCot):
         bo.lam_sach_tran_dau(tran, {"GB1"})
 
@@ -145,7 +145,7 @@ def test_chuan_hoa_ten_clb_tra_tu_dien():
 
 
 def test_lam_sach_giai_dau_va_ma_hop_le(bo):
-    df = doc_mau("giai_dau_mau.csv")
+    df = doc_mau("lam_sach_giai_dau_mau.csv")
     goc = df.copy(deep=True)
     giai = bo.lam_sach_giai_dau(df)
 
@@ -155,8 +155,8 @@ def test_lam_sach_giai_dau_va_ma_hop_le(bo):
 
 
 def test_lam_sach_tran_dau(bo):
-    giai = bo.lam_sach_giai_dau(doc_mau("giai_dau_mau.csv"))
-    df = doc_mau("tran_dau_mau.csv")
+    giai = bo.lam_sach_giai_dau(doc_mau("lam_sach_giai_dau_mau.csv"))
+    df = doc_mau("lam_sach_tran_dau_mau.csv")
     goc = df.copy(deep=True)
 
     tran = bo.lam_sach_tran_dau(df, bo.lay_ma_giai_hop_le(giai))
@@ -177,7 +177,7 @@ def test_lam_sach_tran_dau(bo):
 
 
 def test_lam_sach_elo(bo):
-    df = doc_mau("elo_mau.csv")
+    df = doc_mau("lam_sach_elo_mau.csv")
     goc = df.copy(deep=True)
     elo = bo.lam_sach_elo(df)
 
@@ -188,7 +188,7 @@ def test_lam_sach_elo(bo):
 
 
 def test_thong_ke_gan_nhat_la_ban_sao(bo):
-    bo.lam_sach_elo(doc_mau("elo_mau.csv"))
+    bo.lam_sach_elo(doc_mau("lam_sach_elo_mau.csv"))
     tk = bo.thong_ke_gan_nhat
     tk["gia_tri_thieu"] = -1
     assert bo.thong_ke_gan_nhat["gia_tri_thieu"] != -1

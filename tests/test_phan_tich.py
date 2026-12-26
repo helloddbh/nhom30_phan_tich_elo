@@ -27,7 +27,7 @@ def doc_mau():
     )
 
 
-def test_ghep_elo():
+def test_ghep_elo_hop_le():
     df_tran, df_elo, df_giai = doc_mau()
     pt = BoPhanTichElo(CAU_HINH)
     ghep = pt.ghep_elo_vao_tran_dau(df_tran, df_elo, df_giai)
@@ -45,7 +45,7 @@ def test_ghep_elo():
     assert pt.ty_le_khop_elo == 1.0
 
 
-def test_tong_hop():
+def test_tong_hop_hop_le():
     df_tran, df_elo, df_giai = doc_mau()
     pt = BoPhanTichElo(CAU_HINH)
     ghep = pt.ghep_elo_vao_tran_dau(df_tran, df_elo, df_giai)
@@ -56,21 +56,27 @@ def test_tong_hop():
     assert bang["ty_le_thang"].between(0, 100).all()
     assert bang["ty_le_hoa"].between(0, 100).all()
 
+
+def test_tong_hop_thieu_cot():
+    df_tran, df_elo, df_giai = doc_mau()
+    pt = BoPhanTichElo(CAU_HINH)
+    ghep = pt.ghep_elo_vao_tran_dau(df_tran, df_elo, df_giai)
+
+    with pytest.raises(LoiThieuCot):
+        tong_hop(ghep, ["cot_khong_ton_tai"])
+
+
+def test_tra_loi_cau_hoi_hop_le():
+    df_tran, df_elo, df_giai = doc_mau()
+    pt = BoPhanTichElo(CAU_HINH)
+    ghep = pt.ghep_elo_vao_tran_dau(df_tran, df_elo, df_giai)
+
     ket_qua = tra_loi_cau_hoi(ghep)
     assert ket_qua["tong_so_tran_phan_tich"] == 6
     assert ket_qua["ty_le_thang_cua_duoi_san_nha"] == 50.0
     assert ket_qua["ty_le_thang_cua_duoi_san_khach"] == 50.0
 
 
-def test_thieu_cot():
-    df_tran, df_elo, df_giai = doc_mau()
-    pt = BoPhanTichElo(CAU_HINH)
-    hop = pt.ghep_elo_vao_tran_dau(df_tran, df_elo, df_giai)
-
-    with pytest.raises(LoiThieuCot):
-        tong_hop(hop, ["cot_khong_ton_tai"])
-
-
-def test_bang_rong():
+def test_tra_loi_cau_hoi_bang_rong():
     with pytest.raises(LoiBangRong):
         tra_loi_cau_hoi(pd.DataFrame())
