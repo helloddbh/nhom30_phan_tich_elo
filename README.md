@@ -33,7 +33,7 @@ Hợp nhất hai nguồn dữ liệu độc lập (3 tệp CSV thô trong `data/
 ## Cach chay
 
 ### 1. Chuẩn bị dữ liệu thô
-Ba tệp dữ liệu thô `games.csv`, `competitions.csv`, `EloRatings.csv` đã có sẵn trong `data/raw/` hoặc tải từ link kaggle ở trên
+Ba tệp dữ liệu thô `games.csv`, `competitions.csv`, `EloRatings.csv` đã có sẵn trong `data/raw/` hoặc tải từ link Kaggle ở trên
 
 ### 2. Tạo môi trường ảo và cài đặt thư viện
 ```powershell
@@ -140,7 +140,7 @@ Số liệu đối chiếu từ `thong_ke_lam_sach`, `lam_sach.py`, `phan_tich.p
 
 ## Ket qua chinh
 
-Toàn bộ số liệu trùng khớp với `ket_qua/tom_tat.json` ( 33.423 trận đấu hợp lệ, tỷ lệ khớp Elo 99,48%):
+Toàn bộ số liệu trùng khớp với `ket_qua/tom_tat.json` (33.423 trận đấu hợp lệ, tỷ lệ khớp Elo 99,48%):
 
 - **Tác động của chênh lệch Elo đến tỷ lệ giữ sạch lưới:** Giảm đều qua cả 6 mức từ 25,76% (nhóm 0-50) xuống còn 6,29% (nhóm >300), mức giảm tổng cộng là **19,47 điểm phần trăm** (giảm hơn 4 lần). Số bàn thua trung bình tăng từ 1,36 lên 2,63 bàn/trận.
 - **Tác động của lợi thế sân nhà đến tỷ lệ thắng:** Đội cửa dưới thắng 29,94% khi đá sân nhà so với 17,33% khi đá sân khách, tăng thêm **12,61 điểm phần trăm**. Mức tăng này xuất hiện ở mọi nhóm Elo nhưng giảm dần khi chênh lệch sức mạnh lớn (từ 16,11 điểm phần trăm ở nhóm 0-50 xuống còn 7,40 điểm phần trăm ở nhóm >300).
