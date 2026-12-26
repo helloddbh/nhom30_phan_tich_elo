@@ -20,7 +20,7 @@ from src.phan_tich_elo.bieu_do import ve_bieu_do
 from src.phan_tich_elo.cau_hinh import CauHinh
 from src.phan_tich_elo.lam_sach import BoLamSachDuLieu
 from src.phan_tich_elo.lop_co_so import LoiDuLieu, LoiTepKhongTonTai
-from src.phan_tich_elo.nap import nap_du_lieu
+from src.phan_tich_elo.nap import nap_tat_ca_du_lieu
 from src.phan_tich_elo.phan_tich import BoPhanTichElo
 
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca")
@@ -225,7 +225,7 @@ def chay_giai_doan_nap(
         Tu dien chua 3 DataFrame tho: 'tran_dau', 'giai_dau', 'elo'.
     """
     logger.info("Bat dau giai doan: nap")
-    du_lieu_tho = nap_du_lieu(cau_hinh)
+    du_lieu_tho = nap_tat_ca_du_lieu(cau_hinh)
     logger.info(
         "Nap xong: tran_dau=%d dong, giai_dau=%d dong, elo=%d dong",
         len(du_lieu_tho["tran_dau"]),
@@ -253,7 +253,7 @@ def chay_giai_doan_lam_sach(
     """
     logger.info("Bat dau giai doan: lam-sach")
     if du_lieu_tho is None:
-        du_lieu_tho = nap_du_lieu(cau_hinh)
+        du_lieu_tho = nap_tat_ca_du_lieu(cau_hinh)
 
     bo_lam_sach = BoLamSachDuLieu(cau_hinh)
 
