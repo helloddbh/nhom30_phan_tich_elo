@@ -74,7 +74,7 @@ def phan_tich_tham_so(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def thiet_lap_nhat_ky(duong_dan_log: Path) -> logging.Logger:
-    """Thiet lap ghi nhat ky chi tiet vao tep log (khong in rac ra man hinh).
+    """Thiet lap ghi nhat ky chi tiet vao tep log thay vi in ra man hinh.
 
     Tham so:
         duong_dan_log: Duong dan tep nhat ky (vd: ket_qua/nhat_ky.log).
@@ -102,7 +102,7 @@ def chuan_hoa_ten_cot_cho_phan_tich(
     df_giai_sach: pd.DataFrame,
     df_elo_sach: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Cau noi doi ten cot tu dau ra tieng Anh (lam_sach.py) sang tieng Viet (phan_tich.py).
+    """Chuyen doi ten cot tu dau ra tieng Anh (lam_sach.py) sang tieng Viet (phan_tich.py).
 
     Tham so:
         df_tran_sach: Bang tran dau da lam sach.
@@ -160,7 +160,7 @@ def _ghi_tom_tat(
     danh_sach_bang: list[Path],
     thoi_gian_chay_giay: float,
 ) -> None:
-    """Ghi tep ket_qua/tom_tat.json theo dung khuon muc 5.4 cua guideline.
+    """Ghi tep ket_qua/tom_tat.json chua so lieu chinh va duong dan ket qua.
 
     Tham so:
         cau_hinh: Doi tuong CauHinh.
