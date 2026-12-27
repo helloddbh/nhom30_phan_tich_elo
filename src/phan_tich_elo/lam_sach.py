@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.phan_tich_elo.cau_hinh import CauHinh
+from .cau_hinh import CauHinh
 
 
 # ----------------------------------------------------------------------
