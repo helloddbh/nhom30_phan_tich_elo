@@ -59,7 +59,7 @@ Không có ô thiếu.
 | `aggregate` | object | chuỗi `a:b` | vd `2:1` | Tỉ số dạng chuỗi (trùng với hai cột bàn thắng) |
 | `competition_type` | object | nhãn | cùng bộ nhãn với `competitions.type`; thiếu ở 1.214 trận của 5 giải không có trong `competitions` | Loại giải của trận |
 
-Tổng cộng toàn bảng thô `games.csv` (88.958 dòng) có 81.774 ô thiếu theo `thong_ke_lam_sach`. Riêng trong 88.216 trận CLB (trước làm sạch, sau khi trừ 742 trận đội tuyển): `home_club_position` và `away_club_position` 24.635, `attendance` 10.803, `home_club_formation` 7.658, `away_club_formation` 7.531, `competition_type` 1.214, tên huấn luyện viên mỗi bên 844, `referee` 678, `stadium` 241, `home_club_name` 86, `away_club_name` 36. Các cột `game_id`, `competition_id`, `date`, mã CLB và bàn thắng không thiếu.
+Số ô thiếu trong 88.216 trận CLB (trước làm sạch): `home_club_position` và `away_club_position` 24.635, `attendance` 10.803, `home_club_formation` 7.658, `away_club_formation` 7.531, `competition_type` 1.214, tên huấn luyện viên mỗi bên 844, `referee` 678, `stadium` 241, `home_club_name` 86, `away_club_name` 36. Các cột `game_id`, `competition_id`, `date`, mã CLB và bàn thắng không thiếu.
 
 ## 2. Bảng sạch (đầu ra của `BoLamSachDuLieu`)
 
@@ -96,22 +96,9 @@ Giữ 4 cột thô, thay đổi và thêm cột:
 | `elo` | float64 | Lớn hơn 0 |
 | `club_chuan_hoa` | object | **Mới.** Tên CLB đã chuẩn hoá (980 tên khác nhau); khoá ghép với bảng trận |
 
-### 2.4 Bảng sau gộp 
+### 2.4 Bảng sau gộp
 
-Khi chạy `chay.py` theo `cau_hinh.yaml`, bảng trận sạch được lọc về đúng phạm vi 7 giải VĐQG châu Âu (`GB1`, `ES1`, `IT1`, `L1`, `FR1`, `NL1`, `PO1`) giai đoạn 2012-2026: còn 33.603 trận và đổi tên 7 cột sang tiếng Việt (`competition_id` sang `ma_giai`, `season` sang `mua_giai`, `date` sang `ngay_thi_dau`, `home_club_goals` sang `ban_thang_nha`, `away_club_goals` sang `ban_thang_khach`, `home_club_chuan_hoa` sang `doi_nha_chuan`, `away_club_chuan_hoa` sang `doi_khach_chuan`). Sau đó `BoPhanTichElo` ghép điểm Elo gần nhất trước hoặc trong ngày thi đấu (`merge_asof(..., direction="backward")`) theo khoá `doi_nha_chuan` hoặc `doi_khach_chuan` với `ten_clb_chuan`. Sau khi loại 180 trận (174 trận thiếu tên trong ClubElo, 1 trận đội mới lên hạng chưa có mốc Elo trước ngày thi đấu và 5 trận hai đội bằng điểm Elo), bảng cuối còn 33.423 dòng (tỷ lệ khớp Elo 99,48%) và có thêm 10 cột mới:
-
-| Tên cột | Kiểu | Đơn vị | Miền giá trị hợp lệ | Ý nghĩa |
-|---|---|---|---|---|
-| `ten_giai` | object | chuỗi | 7 tên giải trong `competitions.csv` | Tên giải đấu ghép từ bảng giải theo `ma_giai` |
-| `elo_chu_nha` | float64 | điểm | lớn hơn 0 | Điểm Elo gần nhất của đội chủ nhà trước hoặc trong ngày thi đấu |
-| `elo_doi_khach` | float64 | điểm | lớn hơn 0 | Điểm Elo gần nhất của đội khách trước hoặc trong ngày thi đấu |
-| `chenh_lech_elo` | float64 | điểm | lớn hơn 0 | Độ chênh lệch điểm Elo giữa đội cửa trên và đội cửa dưới |
-| `nhom_chenh_lech_elo` | category / object | nhãn | `0-50`, `50-100`, `100-150`, `150-200`, `200-300`, `>300` | Nhóm khoảng cách Elo theo các mốc trong `cau_hinh.yaml` |
-| `cua_duoi_san_nha` | bool | đúng/sai | `True` hoặc `False` | `True` nếu đội có điểm Elo thấp hơn đá trên sân nhà |
-| `ban_thua_cua_duoi` | int64 | bàn | số nguyên từ 0 trở lên | Số bàn thua mà đội cửa dưới phải nhận trong trận |
-| `cua_duoi_giu_sach_luoi` | bool | đúng/sai | `True` hoặc `False` | `True` nếu `ban_thua_cua_duoi == 0` |
-| `cua_duoi_thang` | bool | đúng/sai | `True` hoặc `False` | `True` nếu đội cửa dưới ghi nhiều bàn hơn đội cửa trên |
-| `cua_duoi_hoa` | bool | đúng/sai | `True` hoặc `False` | `True` nếu hai đội hoà nhau |
+Khoá ghép: `home_club_chuan_hoa` hoặc `away_club_chuan_hoa` của bảng trận với `club_chuan_hoa` của bảng Elo, theo ngày. Danh sách cột của bảng gộp do Role 3 bổ sung.
 
 ## 3. Quy tắc làm sạch
 
@@ -127,11 +114,11 @@ Khi chạy `chay.py` theo `cau_hinh.yaml`, bảng trận sạch được lọc v
 
 **Chuẩn hoá tên CLB:** bỏ dấu, viết thường, bỏ dấu câu, bỏ tiền hoặc hậu tố `FC`, `CF`, `SC`, `Football Club`, rồi tra `data/external/anh_xa_clb.json` (288 cặp: tên Transfermarkt sang tên Elo).
 
-**Kết quả ghép tên:** Trên toàn bộ 86.880 trận CLB của `games.csv`, đạt 75,6% lượt xuất hiện CLB và 69,8% số trận có cả hai đội khớp Elo. Khi lọc ra các trận hợp lệ trong phạm vi 7 giải VĐQG châu Âu, tỷ lệ khớp Elo đạt 99,48% (33.423 trận hợp lệ).
+**Kết quả ghép tên:** 75,6% lượt xuất hiện CLB và 69,8% số trận có cả hai đội khớp Elo.
 
 ## 4. CLB không có Elo
 
-Elo chỉ có 980 CLB nên trên toàn bộ `games.csv` có 2.486 CLB của bảng trận (42.371 lượt xuất hiện) không có điểm Elo để ghép. Phần lớn là CLB của các giải mà Elo không phủ (Ukraina, Séc, Croatia, Serbia, Israel, Ả Rập Xê Út, Thụy Sĩ...) và đội hạng thấp nằm ngoài phạm vi đề tài. Các trận này không có điểm Elo khi phân tích.
+Elo chỉ có 980 CLB nên 2.486 CLB của bảng trận (42.371 lượt xuất hiện) không có điểm Elo để ghép; danh sách đầy đủ ở `clb_chua_anh_xa.csv`. Phần lớn là CLB của các giải mà Elo không phủ (Ukraina, Séc, Croatia, Serbia, Israel, Ả Rập Xê Út, Thụy Sĩ...) và đội hạng thấp. Các trận này không có điểm Elo khi phân tích.
 
 ## 5. Cặp ánh xạ chưa chắc chắn
 

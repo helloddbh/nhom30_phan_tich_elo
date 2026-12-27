@@ -215,14 +215,6 @@ class BoPhanTichElo:
                 raise LoiThieuCot(f"Thieu cot gom nhom: {cot}")
             if du_lieu[cot].isna().all():
                 raise LoiBangRong(f"Cot gom nhom '{cot}' toan gia tri thieu.")
-        if "nhom_chenh_lech_elo" in theo:
-            nhan_co_san = list(du_lieu["nhom_chenh_lech_elo"].dropna().unique())
-            thu_tu = [n for n in self.nhan_nhom_elo if n in nhan_co_san]
-            for n in nhan_co_san:
-                if n not in thu_tu:
-                    thu_tu.append(n)
-            du_lieu["nhom_chenh_lech_elo"] = pd.Categorical(
-                du_lieu["nhom_chenh_lech_elo"].astype(object), categories=thu_tu, ordered=True)
         dong_ket_qua = []
         for khoa, nhom_df in du_lieu.groupby(theo, observed = False):
             if nhom_df.empty:

@@ -364,7 +364,7 @@ class BoVeBieuDo:
         df: pd.DataFrame,
         duong_dan_ra: Path,
     ) -> Path:
-        """Ve ban do nhiet ty le giu sach luoi theo giai dau va nhom chenh lech Elo.
+        """Ve ban do nhiet ty le giu sach luoi theo giai dau va nhom chênh lech Elo.
 
         Tham so:
             df: Bang chi tiet chua ten_giai, nhom_chenh_lech_elo, cua_duoi_giu_sach_luoi
@@ -432,9 +432,7 @@ class BoVeBieuDo:
                     ax.text(c, r, "—", ha="center", va="center", color="#666666", fontsize=9)
                 else:
                     mau_chu = "white" if val >= nguong_mau else "#1F2937"
-                    ax.text(
-                        c, r, f"{val:.1f}%", ha="center", va="center", color=mau_chu, fontsize=9
-                    )
+                    ax.text(c, r, f"{val:.1f}%", ha="center", va="center", color=mau_chu, fontsize=9)
 
         thanh_mau = fig.colorbar(anh, ax=ax)
         thanh_mau.set_label("Tỷ lệ giữ sạch lưới (%)")
