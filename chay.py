@@ -438,14 +438,19 @@ def main(argv: list[str] | None = None) -> int:
         elif giai_doan == "bieu-do":
             chay_giai_doan_bieu_do(cau_hinh, logger)
         elif giai_doan == "tat-ca":
+            # 1. Nap 3 bang du lieu tho tu data/raw/
             du_lieu_tho = chay_giai_doan_nap(cau_hinh, logger)
+            # 2. Lam sach, loc pham vi va luu vao data/interim/
             df_tran_sach, df_giai_sach, df_elo_sach, thong_ke_tran = chay_giai_doan_lam_sach(
                 cau_hinh, logger, du_lieu_tho
             )
+            # 3. Chuan hoa ten cot, ghep Elo, tinh thong ke va luu data/processed/
             df_dac_trung, ket_qua, danh_sach_bang = chay_giai_doan_phan_tich(
                 cau_hinh, logger, (df_tran_sach, df_giai_sach, df_elo_sach)
             )
+            # 4. Ve va luu 6 bieu do PNG vao ket_qua/hinh/
             danh_sach_hinh = chay_giai_doan_bieu_do(cau_hinh, logger, df_dac_trung)
+            # 5. Xuat tep tong hop ket_qua/tom_tat.json
             _ghi_tom_tat(
                 cau_hinh=cau_hinh,
                 ket_qua=ket_qua,
