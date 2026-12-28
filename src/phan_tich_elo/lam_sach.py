@@ -9,17 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .cau_hinh import CauHinh
-
-
-# ----------------------------------------------------------------------
-# Ngoại lệ
-# ----------------------------------------------------------------------
-class LoiBangRong(ValueError):
-    """Bảng đầu vào rỗng (không có dòng hoặc không có cột)."""
-
-
-class LoiThieuCot(ValueError):
-    """Bảng thiếu cột bắt buộc, hoặc có cột toàn giá trị thiếu."""
+from .lop_co_so import LoiBangRong, LoiThieuCot
 
 
 # ----------------------------------------------------------------------
@@ -28,6 +18,11 @@ class LoiThieuCot(ValueError):
 GIA_TRI_TRONG = {"", "nan", "none", "null", "n/a", "na", "-", "--"}
 LOAI_DOI_TUYEN = "national_team_competition"
 COT_NGAY = ("date",)
+_CAP_COT_CLB = (
+    ("home_club_name", "home_club_chuan_hoa"),
+    ("away_club_name", "away_club_chuan_hoa"),
+    ("club", "club_chuan_hoa"),
+)
 DUONG_DAN_ANH_XA_MAC_DINH = (
     Path(__file__).resolve().parents[2] / "data" / "external" / "anh_xa_clb.json"
 )
@@ -95,6 +90,23 @@ def _so_gia_tri_khac(s: pd.Series) -> int:
     if s.empty:
         return 0
     return int(s[~s.str.strip().str.lower().isin(GIA_TRI_TRONG)].nunique())
+
+
+def _so_bien_the_duoc_gop(s: pd.Series, viet_hoa: bool = False) -> int:
+    """Đếm số biến thể chữ được gộp khi chuẩn hóa chuỗi (không tính dòng bị lọc)."""
+    hop_le = {
+        x
+        for x in s.dropna().unique()
+        if isinstance(x, str) and x.strip().lower() not in GIA_TRI_TRONG
+    }
+    if not hop_le:
+        return 0
+    sau_chuan = set()
+    for x in hop_le:
+        y = _lam_sach_chuoi(x)
+        if isinstance(y, str):
+            sau_chuan.add(y.upper() if viet_hoa else y)
+    return max(0, len(hop_le) - len(sau_chuan))
 
 
 def nan_thanh_none(df: pd.DataFrame) -> pd.DataFrame:
@@ -229,7 +241,9 @@ class BoLamSachDuLieu:
         d = d.dropna(subset=["competition_id"])
         d = d.drop_duplicates(subset=["competition_id"], keep="first").reset_index(drop=True)
 
-        self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(df_giai, d)
+        self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(
+            df_giai, d, viet_hoa_ma_giai=True
+        )
         return d
 
     @staticmethod
@@ -237,6 +251,7 @@ class BoLamSachDuLieu:
         """Mã giải hợp lệ = mọi giải trong bảng giải đấu, trừ giải đội tuyển."""
         la_clb = df_giai_sach["type"] != LOAI_DOI_TUYEN
         return set(df_giai_sach.loc[la_clb, "competition_id"].dropna())
+
     # ------------------------------------------------------------------
     # Làm sạch trận đấu
     # ------------------------------------------------------------------
@@ -277,8 +292,11 @@ class BoLamSachDuLieu:
             .sort_values("date", kind="stable")
             .reset_index(drop=True)
         )
-        self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(df_tran, d)
+        self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(
+            df_tran, d, viet_hoa_ma_giai=True
+        )
         return d
+
     # ------------------------------------------------------------------
     # Làm sạch elo
     # ------------------------------------------------------------------
@@ -305,6 +323,7 @@ class BoLamSachDuLieu:
         )
         self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(df_elo, d)
         return d
+
     # ------------------------------------------------------------------
     # Làm sạch tổng thể
     # ------------------------------------------------------------------
@@ -324,15 +343,28 @@ class BoLamSachDuLieu:
     def tinh_thong_ke_lam_sach(
         self,
         truoc: pd.DataFrame,
-        sau: pd.DataFrame
+        sau: pd.DataFrame,
+        viet_hoa_ma_giai: bool = False,
     ) -> dict[str, int]:
-        """Đếm ô thiếu, bản ghi trùng, cột đổi kiểu và biến thể tên được gộp giữa bảng trước và sau khi làm sạch."""
+        """Đếm ô thiếu, bản ghi trùng, cột đổi kiểu và biến thể chữ được gộp do chuẩn hóa."""
         chung = [c for c in truoc.columns if c in sau.columns]
         kieu_sai = sum(_loai_kieu(truoc[c]) != _loai_kieu(sau[c]) for c in chung)
         gop = 0
         for c in chung:
             if _la_cot_chu(truoc[c]) and _la_cot_chu(sau[c]):
-                gop += max(0, _so_gia_tri_khac(truoc[c]) - _so_gia_tri_khac(sau[c]))
+                gop += _so_bien_the_duoc_gop(
+                    truoc[c], viet_hoa=(viet_hoa_ma_giai and c == "competition_id")
+                )
+        for cot_goc, cot_chuan in _CAP_COT_CLB:
+            if (
+                cot_goc in sau.columns
+                and cot_chuan in sau.columns
+                and _la_cot_chu(sau[cot_goc])
+                and _la_cot_chu(sau[cot_chuan])
+            ):
+                gop += max(
+                    0, _so_gia_tri_khac(sau[cot_goc]) - _so_gia_tri_khac(sau[cot_chuan])
+                )
         return {
             # số ô thiếu của bảng trước (kể cả ô chữ rỗng, 'nan', 'N/A')
             "gia_tri_thieu": int(_dem_o_thieu(truoc)),
@@ -340,7 +372,7 @@ class BoLamSachDuLieu:
             "ban_ghi_trung": int(truoc.duplicated().sum()),
             # số cột chung bị đổi kiểu dữ liệu
             "kieu_sai": int(kieu_sai),
-            # số biến thể giá trị chữ được gộp lại, ví dụ 'Chelsea' và 'Chelsea  '
+            # số biến thể chữ được gộp nhờ làm sạch chuỗi, viết hoa mã giải và chuẩn hóa tên CLB
             "danh_muc_chuan_hoa": int(gop),
         }
 
