@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.phan_tich_elo.cau_hinh import CauHinh
+from .cau_hinh import CauHinh
 
 
 # ----------------------------------------------------------------------
@@ -68,6 +68,7 @@ def _lam_sach_chuoi(x):
 
 
 def _la_cot_chu(s: pd.Series) -> bool:
+    """Kiểm tra cột có phải kiểu chữ (object hoặc string) hay không."""
     return pd.api.types.is_string_dtype(s) or pd.api.types.is_object_dtype(s)
 
 
@@ -105,6 +106,7 @@ def nan_thanh_none(df: pd.DataFrame) -> pd.DataFrame:
 # Lớp chính
 # ----------------------------------------------------------------------
 class BoLamSachDuLieu:
+    """Làm sạch ba bảng giải đấu, trận đấu và Elo của đồ án."""
 
     COT_GIAI = ("competition_id", "name", "type")
     COT_TRAN = (
@@ -116,6 +118,7 @@ class BoLamSachDuLieu:
     COT_ELO = ("date", "club", "elo")
 
     def __init__(self, cau_hinh: CauHinh):
+        """Khởi tạo bộ làm sạch với cấu hình và nạp từ điển ánh xạ tên CLB."""
         self.cau_hinh = cau_hinh
         self._thong_ke_gan_nhat: dict[str, int] = {}
         self._tu_dien_anh_xa = self._nap_tu_dien(cau_hinh)
@@ -172,11 +175,13 @@ class BoLamSachDuLieu:
     # ------------------------------------------------------------------
     @staticmethod
     def _kiem_tra_khong_rong(df: pd.DataFrame) -> None:
+        """Kiểm tra bảng đầu vào có dữ liệu hay không."""
         if df is None or df.shape[0] == 0 or df.shape[1] == 0:
             raise LoiBangRong("Bảng đầu vào rỗng (không có dòng hoặc không có cột).")
 
     @staticmethod
     def _kiem_tra_cot(df: pd.DataFrame, cot_bat_buoc, ten_bang: str) -> None:
+        """Kiểm tra bảng có đủ các cột bắt buộc hay không."""
         thieu = [c for c in cot_bat_buoc if c not in df.columns]
         if thieu:
             raise LoiThieuCot(
@@ -187,6 +192,7 @@ class BoLamSachDuLieu:
     # Bước làm sạch chung (không đổi df gốc)
     # ------------------------------------------------------------------
     def _lam_sach_chung(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Làm sạch chung trên bản sao: cắt khoảng trắng, đổi ô rỗng thành thiếu, đổi ngày và bỏ dòng trùng."""
         d = df.copy()
         d.columns = [c.strip() if isinstance(c, str) else c for c in d.columns]
 
@@ -204,12 +210,13 @@ class BoLamSachDuLieu:
         return d.drop_duplicates().reset_index(drop=True)
 
     # ------------------------------------------------------------------
-    # Làm sạch từng bảng
+    # Làm sạch giải đấu
     # ------------------------------------------------------------------
     def lam_sach_giai_dau(
         self,
         df_giai: pd.DataFrame
     ) -> pd.DataFrame:
+        """Làm sạch bảng giải đấu: viết hoa mã giải, ép kiểu số và giữ mỗi mã giải một dòng."""
         self._kiem_tra_khong_rong(df_giai)
         self._kiem_tra_cot(df_giai, self.COT_GIAI, "giải đấu")
         d = self._lam_sach_chung(df_giai)
@@ -230,12 +237,15 @@ class BoLamSachDuLieu:
         """Mã giải hợp lệ = mọi giải trong bảng giải đấu, trừ giải đội tuyển."""
         la_clb = df_giai_sach["type"] != LOAI_DOI_TUYEN
         return set(df_giai_sach.loc[la_clb, "competition_id"].dropna())
-
+    # ------------------------------------------------------------------
+    # Làm sạch trận đấu
+    # ------------------------------------------------------------------
     def lam_sach_tran_dau(
         self,
         df_tran: pd.DataFrame,
         ma_giai_hop_le: set[str]
     ) -> pd.DataFrame:
+        """Làm sạch bảng trận đấu: chỉ giữ giải hợp lệ, loại dòng sai và thêm tên CLB đã chuẩn hoá."""
         self._kiem_tra_khong_rong(df_tran)
         self._kiem_tra_cot(df_tran, self.COT_TRAN, "trận đấu")
         d = self._lam_sach_chung(df_tran)
@@ -269,11 +279,14 @@ class BoLamSachDuLieu:
         )
         self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(df_tran, d)
         return d
-
+    # ------------------------------------------------------------------
+    # Làm sạch elo
+    # ------------------------------------------------------------------
     def lam_sach_elo(
         self,
         df_elo: pd.DataFrame
     ) -> pd.DataFrame:
+        """Làm sạch bảng Elo: loại điểm không hợp lệ, giữ dòng sau cùng khi trùng và thêm tên CLB đã chuẩn hoá."""
         self._kiem_tra_khong_rong(df_elo)
         self._kiem_tra_cot(df_elo, self.COT_ELO, "Elo")
         d = self._lam_sach_chung(df_elo)
@@ -292,7 +305,9 @@ class BoLamSachDuLieu:
         )
         self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(df_elo, d)
         return d
-
+    # ------------------------------------------------------------------
+    # Làm sạch tổng thể
+    # ------------------------------------------------------------------
     def lam_sach_tong_the(
         self,
         df: pd.DataFrame
@@ -331,9 +346,11 @@ class BoLamSachDuLieu:
 
     @property
     def thong_ke_gan_nhat(self) -> dict[str, int]:
+        """Trả về bản sao thống kê của lần làm sạch gần nhất."""
         return self._thong_ke_gan_nhat.copy()
 
     def __repr__(self):
+        """Biểu diễn chuỗi của bộ làm sạch kèm thống kê gần nhất."""
         return (
             f"BoLamSachDuLieu("
             f"thong_ke={self._thong_ke_gan_nhat})"
@@ -344,12 +361,15 @@ class BoLamSachDuLieu:
 # Hai hàm công khai (vỏ mỏng)
 # ----------------------------------------------------------------------
 def _bo_mac_dinh() -> BoLamSachDuLieu:
+    """Tạo bộ làm sạch với cấu hình mặc định."""
     return BoLamSachDuLieu(CauHinh.mac_dinh())
 
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Làm sạch một DataFrame bất kỳ bằng bộ làm sạch mặc định."""
     return _bo_mac_dinh().lam_sach_tong_the(df)
 
 
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
+    """Tính thống kê so sánh bảng trước và sau khi làm sạch bằng bộ làm sạch mặc định."""
     return _bo_mac_dinh().tinh_thong_ke_lam_sach(truoc, sau)
