@@ -27,28 +27,12 @@ class NguonCSV(NguonDuLieu):
         cot_bat_buoc: list[str],
         ma_hoa: str = "utf-8-sig",
     ) -> None:
-        """Khoi tao nguon CSV voi duong dan, danh sach cot bat buoc va ma hoa.
-
-        Tham so:
-            duong_dan: duong dan tuong doi toi tep CSV.
-            cot_bat_buoc: danh sach ten cac cot phai co trong bang.
-            ma_hoa: bang ma ky tu khi doc tep (mac dinh utf-8-sig).
-        """
+        """Khoi tao nguon CSV voi duong dan, danh sach cot bat buoc va ma hoa."""
         super().__init__(duong_dan=duong_dan, cot_bat_buoc=cot_bat_buoc)
         self._ma_hoa: str = ma_hoa
 
     def doc(self) -> pd.DataFrame:
-        """Doc tep CSV thanh DataFrame, kiem tra ton tai, rong va du cot.
-
-        Tra ve:
-            Bang du lieu tho pd.DataFrame.
-
-        Ngoai le:
-            LoiTepKhongTonTai: khi tep CSV khong ton tai.
-            LoiBangRong: khi tep rong hoac khong co dong du lieu nao.
-            LoiThieuCot: khi bang thieu it nhat mot cot bat buoc.
-            LoiDuLieu: khi tep CSV bi hong dinh dang hoac loi ma hoa.
-        """
+        """Doc tep CSV thanh DataFrame, kiem tra ton tai, rong va du cot."""
         self.kiem_tra_ton_tai()
         try:
             df = pd.read_csv(
@@ -91,12 +75,7 @@ class NapTranDau(NguonCSV):
         duong_dan: str | Path,
         ma_hoa: str = "utf-8-sig",
     ) -> None:
-        """Khoi tao nguon nap bang tran dau.
-
-        Tham so:
-            duong_dan: duong dan tuong doi toi tep tran dau CSV.
-            ma_hoa: bang ma ky tu khi doc tep (mac dinh utf-8-sig).
-        """
+        """Khoi tao nguon nap bang tran dau."""
         super().__init__(
             duong_dan=duong_dan,
             cot_bat_buoc=list(self.COT_BAT_BUOC),
@@ -119,12 +98,7 @@ class NapGiaiDau(NguonCSV):
         duong_dan: str | Path,
         ma_hoa: str = "utf-8-sig",
     ) -> None:
-        """Khoi tao nguon nap bang giai dau.
-
-        Tham so:
-            duong_dan: duong dan tuong doi toi tep giai dau CSV.
-            ma_hoa: bang ma ky tu khi doc tep (mac dinh utf-8-sig).
-        """
+        """Khoi tao nguon nap bang giai dau."""
         super().__init__(
             duong_dan=duong_dan,
             cot_bat_buoc=list(self.COT_BAT_BUOC),
@@ -147,12 +121,7 @@ class NapElo(NguonCSV):
         duong_dan: str | Path,
         ma_hoa: str = "utf-8-sig",
     ) -> None:
-        """Khoi tao nguon nap bang diem Elo.
-
-        Tham so:
-            duong_dan: duong dan tuong doi toi tep diem Elo CSV.
-            ma_hoa: bang ma ky tu khi doc tep (mac dinh utf-8-sig).
-        """
+        """Khoi tao nguon nap bang diem Elo."""
         super().__init__(
             duong_dan=duong_dan,
             cot_bat_buoc=list(self.COT_BAT_BUOC),
@@ -170,12 +139,7 @@ class NapAnhXaJson(NguonDuLieu):
         duong_dan: str | Path,
         ma_hoa: str = "utf-8-sig",
     ) -> None:
-        """Khoi tao nguon nap tep JSON anh xa ten cau lac bo.
-
-        Tham so:
-            duong_dan: duong dan tuong doi toi tep anh_xa_clb.json.
-            ma_hoa: bang ma ky tu khi doc tep (mac dinh utf-8-sig).
-        """
+        """Khoi tao nguon nap tep JSON anh xa ten cau lac bo."""
         super().__init__(
             duong_dan=duong_dan,
             cot_bat_buoc=list(self.COT_BAT_BUOC),
@@ -183,16 +147,7 @@ class NapAnhXaJson(NguonDuLieu):
         self._ma_hoa: str = ma_hoa
 
     def doc(self) -> pd.DataFrame:
-        """Doc tep JSON anh xa ten CLB va tra ve DataFrame 2 cot.
-
-        Tra ve:
-            Bang gom 2 cot 'ten_goc' va 'ten_chuan'.
-
-        Ngoai le:
-            LoiTepKhongTonTai: khi tep JSON khong ton tai.
-            LoiBangRong: khi tu dien JSON rong.
-            LoiDuLieu: khi tep sai cu phap JSON hoac khong phai tu dien.
-        """
+        """Doc tep JSON anh xa ten CLB va tra ve DataFrame 2 cot."""
         self.kiem_tra_ton_tai()
         try:
             with open(self._duong_dan, mode="r", encoding=self._ma_hoa) as f:
@@ -262,20 +217,7 @@ def _chon_nguon_csv(tep: Path) -> NguonCSV:
 
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
-    """Nap mot tep du lieu tho (CSV hoac JSON) thanh DataFrame.
-
-    Tham so:
-        duong_dan: duong dan tuong doi toi tep du lieu tho.
-
-    Tra ve:
-        Bang du lieu tho pd.DataFrame sau khi kiem tra cau truc co ban.
-
-    Ngoai le:
-        LoiTepKhongTonTai: khi tep du lieu khong ton tai.
-        LoiBangRong: khi tep rong hoac khong co dong du lieu nao.
-        LoiThieuCot: khi bang thieu it nhat mot cot bat buoc.
-        LoiDuLieu: khi tep bi hong dinh dang hoac loi ma hoa.
-    """
+    """Nap mot tep du lieu tho (CSV hoac JSON) thanh DataFrame."""
     tep = Path(duong_dan)
     if tep.suffix.lower() == ".json":
         return NapAnhXaJson(tep).doc()
@@ -283,19 +225,7 @@ def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
 
 
 def nap_anh_xa_clb(duong_dan: str | Path) -> dict[str, Any]:
-    """Doc tep JSON anh xa ten cau lac bo va tra ve dang tu dien.
-
-    Tham so:
-        duong_dan: duong dan tuong doi toi tep anh_xa_clb.json.
-
-    Tra ve:
-        Tu dien anh xa ten cau lac bo.
-
-    Ngoai le:
-        LoiTepKhongTonTai: khi tep JSON khong ton tai.
-        LoiBangRong: khi tep JSON rong.
-        LoiDuLieu: khi tep sai cu phap JSON hoac khong phai tu dien.
-    """
+    """Doc tep JSON anh xa ten cau lac bo va tra ve dang tu dien."""
     df = NapAnhXaJson(duong_dan).doc()
     return dict(zip(df["ten_goc"], df["ten_chuan"]))
 
@@ -303,14 +233,7 @@ def nap_anh_xa_clb(duong_dan: str | Path) -> dict[str, Any]:
 def nap_tat_ca_du_lieu(
     cau_hinh: CauHinh | None = None,
 ) -> dict[str, pd.DataFrame]:
-    """Nap tron bo 3 bang du lieu tho theo duong dan trong cau_hinh.yaml.
-
-    Tham so:
-        cau_hinh: doi tuong CauHinh; neu None se tu doc cau_hinh.yaml mac dinh.
-
-    Tra ve:
-        Tu dien gom 3 khoa 'tran_dau', 'giai_dau', 'elo' ung voi 3 DataFrame tho.
-    """
+    """Nap tron bo 3 bang du lieu tho theo duong dan trong cau_hinh.yaml."""
     ch = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
 
     nguon_tran_dau = NapTranDau(ch.lay_duong_dan("raw_games"))

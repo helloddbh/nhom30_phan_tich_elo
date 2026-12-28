@@ -21,15 +21,7 @@ class CauHinh:
     )
 
     def __init__(self, du_lieu: dict[str, Any], duong_dan_tep: str | Path | None = None) -> None:
-        """Khoi tao doi tuong cau hinh tu tu dien du lieu.
-        
-        Tham so:
-            du_lieu: tu dien chua cac muc cau hinh da doc tu YAML.
-            duong_dan_tep: duong dan tep cau hinh nguon (neu co doc tu tep).
-        
-        Ngoai le:
-            LoiCauHinh: khi du_lieu rong hoac khong phai tu dien.
-        """
+        """Khoi tao doi tuong cau hinh tu tu dien du lieu."""
         if not isinstance(du_lieu, dict) or not du_lieu:
             raise LoiCauHinh("Noi dung cau hinh phai la tu dien khong rong.")
         self._du_lieu: dict[str, Any] = du_lieu
@@ -40,18 +32,7 @@ class CauHinh:
 
     @classmethod
     def tu_tep(cls, duong_dan: str | Path = "cau_hinh.yaml") -> "CauHinh":
-        """Doc tep YAML va tra ve doi tuong CauHinh da khoi tao.
-        
-        Tham so:
-            duong_dan: duong dan tuong doi toi tep cau_hinh.yaml.
-            
-        Tra ve:
-            Doi tuong CauHinh chua du lieu tu tep.
-            
-        Ngoai le:
-            LoiTepKhongTonTai: khi tep cau hinh khong ton tai.
-            LoiCauHinh: khi tep sai cu phap YAML hoac noi dung khong hop le.
-        """
+        """Doc tep YAML va tra ve doi tuong CauHinh da khoi tao."""
         tep = Path(duong_dan)
         if not tep.exists() or not tep.is_file():
             raise LoiTepKhongTonTai(f"Khong tim thay tep cau hinh: {tep}")
@@ -68,23 +49,11 @@ class CauHinh:
 
     @classmethod
     def mac_dinh(cls) -> "CauHinh":
-        """Doc tep cau hinh mac dinh cau_hinh.yaml tai thu muc goc.
-        
-        Tra ve:
-            Doi tuong CauHinh doc tu cau_hinh.yaml
-        
-        Ngoai le:
-            LoiTepKhongTonTai: khi tep cau_hinh.yaml khong ton tai.
-            LoiCauHinh: khi noi dung tep cau hinh khong hop le.
-        """
+        """Doc tep cau hinh mac dinh cau_hinh.yaml tai thu muc goc."""
         return cls.tu_tep("cau_hinh.yaml")
 
     def kiem_tra_hop_le(self) -> None:
-        """Kiem tra du cac muc bat buoc va tinh hop le cua tham so cau hinh.
-        
-        Ngoai le:
-            LoiCauHinh: khi thieu muc, sai kieu du lieu hoac tham so ngoai mien.
-        """
+        """Kiem tra du cac muc bat buoc va tinh hop le cua tham so cau hinh."""
         muc_thieu = [muc for muc in self.CAC_MUC_BAT_BUOC if muc not in self._du_lieu]
         if muc_thieu:
             ds_thieu = ", ".join(muc_thieu)
@@ -133,33 +102,14 @@ class CauHinh:
             raise LoiCauHinh("Gia tri seed phai la so nguyen.")
 
     def lay_duong_dan(self, ten_khoa: str) -> Path:
-        """Tra ve duong dan Path theo ten khoa trong muc duong_dan.
-        
-        Tham so:
-            ten_khoa: ten khoa duong dan trong cau_hinh.yaml (vd: 'raw_games').
-        
-        Tra ve:
-            Doi tuong Path tuong ung.
-            
-        Ngoai le:
-            LoiCauHinh: khi ten_khoa khong ton tai trong muc duong_dan.
-        """
+        """Tra ve duong dan Path theo ten khoa trong muc duong_dan."""
         duong_dan = self._du_lieu["duong_dan"]
         if ten_khoa not in duong_dan:
             raise LoiCauHinh(f"Khong tim thay khoa '{ten_khoa}' trong duong_dan.")
         return Path(duong_dan[ten_khoa])
 
     def lay(self, muc: str, khoa: str, mac_dinh: Any = None) -> Any:
-        """Tra cuu mot gia tri bat ky theo ten muc va ten khoa.
-        
-        Tham so:
-            muc: ten muc cap 1 trong cau_hinh.yaml.
-            khoa: ten khoa ben trong muc do.
-            mac_dinh: gia tri tra ve neu muc hoac khoa khong ton tai.
-            
-        Tra ve:
-            Gia tri cau hinh tim thay hoac mac_dinh.
-        """
+        """Tra cuu mot gia tri bat ky theo ten muc va ten khoa."""
         noi_dung_muc = self._du_lieu.get(muc)
         if not isinstance(noi_dung_muc, dict):
             return mac_dinh
