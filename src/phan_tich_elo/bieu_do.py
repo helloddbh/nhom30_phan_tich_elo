@@ -325,6 +325,7 @@ class BoVeBieuDo:
             raise LoiBangRong("Cot chenh_lech_elo khong co gia tri hop le.")
         duong_dan_ra = self._chuan_bi_duong_dan(duong_dan_ra)
 
+        # Chon so cot histogram theo can bac hai so mau, gioi han trong [6, 30]
         so_cot = int(min(30, max(6, np.sqrt(len(du_lieu)))))
         trung_binh = float(du_lieu.mean())
         trung_vi = float(du_lieu.median())
@@ -422,6 +423,7 @@ class BoVeBieuDo:
         du_lieu_so = ma_tran.to_numpy(dtype=float)
         chieu_cao = max(4.8, 0.72 * len(ma_tran.index) + 2.2)
         fig, ax = plt.subplots(figsize=(self._kich_thuoc_mac_dinh[0], chieu_cao))
+        # Neo thang mau bat dau tu 0% de do dam nhat phan anh dung ty le
         anh = ax.imshow(du_lieu_so, cmap="YlGnBu", aspect="auto", vmin=0.0)
 
         ax.set_xticks(np.arange(len(ma_tran.columns)))
@@ -430,6 +432,7 @@ class BoVeBieuDo:
         ax.set_yticklabels([str(i) for i in ma_tran.index])
 
         gt_hop_le = du_lieu_so[~np.isnan(du_lieu_so)]
+        # Chon mau chu trang/den dua tren do dam cua o de de doc so lieu
         nguong_mau = float(np.max(gt_hop_le)) * 0.55 if gt_hop_le.size > 0 else 50.0
         for r in range(du_lieu_so.shape[0]):
             for c in range(du_lieu_so.shape[1]):
