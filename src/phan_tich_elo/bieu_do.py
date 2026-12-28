@@ -109,6 +109,7 @@ class BoVeBieuDo:
 
         ax.set_xticks(x)
         ax.set_xticklabels(nhan)
+        # Giu truc tung bat dau tu 0 de khong gay hieu nham khi so sanh do cao cot
         ax.set_ylim(bottom=0, top=max(10.0, float(np.nanmax(ty_le)) * 1.22))
         ax.set_xlabel("Nhóm chênh lệch Elo (điểm Elo)")
         ax.set_ylabel("Tỷ lệ giữ sạch lưới (%)")
@@ -129,6 +130,7 @@ class BoVeBieuDo:
         ax.legend()
         fig.tight_layout()
         fig.savefig(duong_dan_ra, dpi=self._dpi)
+        # Dong figure sau khi luu de giai phong bo nho khi ve nhieu bieu do
         plt.close(fig)
         return duong_dan_ra
 
@@ -212,6 +214,7 @@ class BoVeBieuDo:
 
         fig.tight_layout()
         fig.savefig(duong_dan_ra, dpi=self._dpi)
+        # Dong figure sau khi luu de giai phong bo nho khi ve nhieu bieu do
         plt.close(fig)
         return duong_dan_ra
 
@@ -266,6 +269,7 @@ class BoVeBieuDo:
 
         fig, ax = plt.subplots(figsize=self._kich_thuoc_mac_dinh)
         cac_thanh = ax.barh(ten_giai, gia_tri, color=mau, label="Lợi thế sân nhà (pp)")
+        # Moc 0 phan biet giai co loi the san nha duong (>=0) hay am (<0)
         ax.axvline(0, color="#444444", linewidth=1.0, linestyle="--")
 
         bien = max(1.0, float(np.nanmax(np.abs(gia_tri))))
@@ -293,6 +297,7 @@ class BoVeBieuDo:
 
         fig.tight_layout()
         fig.savefig(duong_dan_ra, dpi=self._dpi)
+        # Dong figure sau khi luu de giai phong bo nho khi ve nhieu bieu do
         plt.close(fig)
         return duong_dan_ra
 
@@ -356,6 +361,7 @@ class BoVeBieuDo:
 
         fig.tight_layout()
         fig.savefig(duong_dan_ra, dpi=self._dpi)
+        # Dong figure sau khi luu de giai phong bo nho khi ve nhieu bieu do
         plt.close(fig)
         return duong_dan_ra
 
@@ -445,6 +451,7 @@ class BoVeBieuDo:
 
         fig.tight_layout()
         fig.savefig(duong_dan_ra, dpi=self._dpi)
+        # Dong figure sau khi luu de giai phong bo nho khi ve nhieu bieu do
         plt.close(fig)
         return duong_dan_ra
 
@@ -518,6 +525,7 @@ class BoVeBieuDo:
 
         fig.tight_layout()
         fig.savefig(duong_dan_ra, dpi=self._dpi)
+        # Dong figure sau khi luu de giai phong bo nho khi ve nhieu bieu do
         plt.close(fig)
         return duong_dan_ra
 
