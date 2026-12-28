@@ -120,8 +120,6 @@ nhom30_phan_tich_elo/
 | `NapGiaiDau` | `src/phan_tich_elo/nap.py` | Lớp con nạp bảng thông tin giải đấu `competitions.csv`. |
 | `NapElo` | `src/phan_tich_elo/nap.py` | Lớp con nạp chuỗi thời gian điểm Elo `EloRatings.csv`. |
 | `NapAnhXaJson` | `src/phan_tich_elo/nap.py` | Lớp con kế thừa `NguonDuLieu` nạp tệp ánh xạ tên CLB dạng JSON thành bảng tra cứu. |
-| `LoiBangRong` | `src/phan_tich_elo/lam_sach.py` | Ngoại lệ báo bảng đầu vào rỗng trong khâu làm sạch dữ liệu. |
-| `LoiThieuCot` | `src/phan_tich_elo/lam_sach.py` | Ngoại lệ báo thiếu cột bắt buộc hoặc cột toàn thiếu trong khâu làm sạch. |
 | `BoLamSachDuLieu` | `src/phan_tich_elo/lam_sach.py` | Lọc phạm vi 7 giải, chuẩn hóa tên CLB, xử lý thiếu/trùng/kiểu sai và thống kê làm sạch. |
 | `BoPhanTichElo` | `src/phan_tich_elo/phan_tich.py` | Ghép tên giải và điểm Elo theo ngày (`merge_asof`), tạo đặc trưng đội cửa dưới và tính thống kê mô tả. |
 | `BoVeBieuDo` | `src/phan_tich_elo/bieu_do.py` | Dựng và xuất 6 biểu đồ trực quan hóa PNG (>= 150 dpi) từ bảng kết quả. |
