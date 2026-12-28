@@ -1,4 +1,11 @@
-"""Giao dien cong khai cua goi phan_tich_elo."""
+"""Giao dien cong khai cua goi phan_tich_elo.
+
+Xuat 6 ham vo mong theo tung khau cua pipeline:
+- Nap du lieu: nap_du_lieu
+- Lam sach du lieu: lam_sach, thong_ke_lam_sach
+- Phan tich thong ke: tong_hop, tra_loi_cau_hoi
+- Truc quan hoa: ve_bieu_do
+"""
 
 from .bieu_do import ve_bieu_do
 from .lam_sach import lam_sach, thong_ke_lam_sach
