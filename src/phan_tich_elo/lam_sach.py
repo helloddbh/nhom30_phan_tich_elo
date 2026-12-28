@@ -204,7 +204,7 @@ class BoLamSachDuLieu:
         return d.drop_duplicates().reset_index(drop=True)
 
     # ------------------------------------------------------------------
-    # Làm sạch từng bảng
+    # Làm sạch giải đấu
     # ------------------------------------------------------------------
     def lam_sach_giai_dau(
         self,
@@ -230,7 +230,9 @@ class BoLamSachDuLieu:
         """Mã giải hợp lệ = mọi giải trong bảng giải đấu, trừ giải đội tuyển."""
         la_clb = df_giai_sach["type"] != LOAI_DOI_TUYEN
         return set(df_giai_sach.loc[la_clb, "competition_id"].dropna())
-
+    # ------------------------------------------------------------------
+    # Làm sạch trận đấu
+    # ------------------------------------------------------------------
     def lam_sach_tran_dau(
         self,
         df_tran: pd.DataFrame,
@@ -269,7 +271,9 @@ class BoLamSachDuLieu:
         )
         self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(df_tran, d)
         return d
-
+    # ------------------------------------------------------------------
+    # Làm sạch elo
+    # ------------------------------------------------------------------
     def lam_sach_elo(
         self,
         df_elo: pd.DataFrame
@@ -292,7 +296,9 @@ class BoLamSachDuLieu:
         )
         self._thong_ke_gan_nhat = self.tinh_thong_ke_lam_sach(df_elo, d)
         return d
-
+    # ------------------------------------------------------------------
+    # Làm sạch tổng thể
+    # ------------------------------------------------------------------
     def lam_sach_tong_the(
         self,
         df: pd.DataFrame
