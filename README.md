@@ -135,12 +135,12 @@ Số liệu đối chiếu từ `thong_ke_lam_sach`, `lam_sach.py`, `phan_tich.p
 | Giá trị thiếu và bản ghi ngoài phạm vi (81.774 ô thiếu; loại 55.355 trận ngoài phạm vi) | Chuẩn hóa chuỗi rỗng, "nan", "N/A" thành NaN; lọc đúng 7 giải (GB1, ES1, IT1, L1, FR1, NL1, PO1); loại trận thiếu cột bắt buộc, tỷ số âm hoặc không nguyên, hai đội bị trùng mã (`home_club_id == away_club_id`), và điểm Elo <= 0. | Tự điền tỷ số hay ngày thi đấu bằng giá trị khác sẽ làm sai lệch kết quả thắng/thua và giữ sạch lưới; nếu không lọc giải sẽ bị lẫn các trận cúp và giải ngoài phạm vi đề tài. |
 | Bản ghi trùng (0 dòng trùng hoàn toàn trong `games.csv` thô) | Gọi `drop_duplicates` chung, sau đó khử trùng theo `game_id` (`keep="first"`), `competition_id` (`keep="first"`) và `(club, date)` (`keep="last"`). | Tránh đếm 1 trận đấu 2 lần và tránh xung đột nhiều mốc Elo cùng ngày của một CLB khi ghép bảng. |
 | Kiểu dữ liệu sai (1 cột ngày ở dạng chuỗi trong `games.csv` và 1 cột trong `EloRatings.csv`) | Ép cột date sang datetime64 bằng `pd.to_datetime(..., errors="coerce")`, ép bàn thắng sang int64 và điểm elo sang kiểu số (`pd.to_numeric`). | Bắt buộc để sắp xếp đúng thứ tự thời gian trước khi ghép Elo và tính toán chính xác. |
-| Danh mục tên CLB chưa chuẩn hóa (76.097 lượt chuẩn hóa tên CLB) | Bỏ dấu Unicode, viết thường, loại tiền/hậu tố (FC, CF, SC, Football Club...) kết hợp bảng ánh xạ `data/external/anh_xa_clb.json`. | Không dùng ánh xạ thì tỷ lệ khớp Elo giữa Transfermarkt và ClubElo chỉ đạt 11,07%, không đủ điều kiện phân tích; sau khi chuẩn hóa và ánh xạ, tỷ lệ khớp đạt 99,48%. |
+| Danh mục tên CLB chưa chuẩn hóa (2 biến thể chữ được gộp trong `games.csv` theo `thong_ke_lam_sach`; ánh xạ 288 cặp tên CLB giữa hai nguồn) | Bỏ dấu Unicode, viết thường, loại tiền/hậu tố (FC, CF, SC, Football Club...) kết hợp bảng ánh xạ `data/external/anh_xa_clb.json`. | Không dùng ánh xạ thì tỷ lệ khớp Elo giữa Transfermarkt và ClubElo chỉ đạt 11,07%, không đủ điều kiện phân tích; sau khi chuẩn hóa và ánh xạ, tỷ lệ khớp đạt 99,48%. |
 | Lệch mốc ngày Elo và trận hai đội bằng điểm Elo (loại 180 trận trong khâu phân tích) | Sắp xếp tăng dần theo ngày và ghép Elo 2 lượt (đội nhà, đội khách) bằng `pd.merge_asof(..., direction="backward")` lấy mốc Elo gần nhất trước hoặc trong ngày thi đấu; loại trận thiếu Elo hoặc `elo_chu_nha == elo_doi_khach`; kiểm tra ngưỡng khớp tối thiểu 85%. | Dùng `direction="backward"` đảm bảo không lấy nhầm điểm Elo tương lai sau khi trận đã đá; loại trận bằng điểm Elo vì không xác định được đội cửa dưới. |
 
 ## Ket qua chinh
 
-Toàn bộ số liệu trùng khớp với `ket_qua/tom_tat.json` (33.423 trận đấu hợp lệ, tỷ lệ khớp Elo 99,48%):
+Toàn bộ số liệu trùng khớp với tệp `ket_qua/tom_tat.json` được sinh ra khi chạy `python chay.py --giai-doan tat-ca` (33.423 trận đấu hợp lệ, tỷ lệ khớp Elo 99,48%):
 
 - **Tác động của chênh lệch Elo đến tỷ lệ giữ sạch lưới:** Giảm đều qua cả 6 mức từ 25,76% (nhóm 0-50) xuống còn 6,29% (nhóm >300), mức giảm tổng cộng là **19,47 điểm phần trăm** (giảm hơn 4 lần). Số bàn thua trung bình tăng từ 1,36 lên 2,63 bàn/trận.
 - **Tác động của lợi thế sân nhà đến tỷ lệ thắng:** Đội cửa dưới thắng 29,94% khi đá sân nhà so với 17,33% khi đá sân khách, tăng thêm **12,61 điểm phần trăm**. Mức tăng này xuất hiện ở mọi nhóm Elo nhưng giảm dần khi chênh lệch sức mạnh lớn (từ 16,11 điểm phần trăm ở nhóm 0-50 xuống còn 7,40 điểm phần trăm ở nhóm >300).
@@ -167,7 +167,7 @@ Dữ liệu chưa bao gồm các yếu tố bối cảnh như chấn thương, t
 
 ## Moi truong
 
-- Ngôn ngữ: Python 3.14.7 (tương thích Python 3.10+)
+- Ngôn ngữ: Python 3.14.8 (tương thích Python 3.12 trở lên)
 - Hệ điều hành đã chạy thử: Windows 11 (PowerShell, môi trường ảo `.venv`)
 - Thư viện chính: pandas, numpy, matplotlib, PyYAML, pytest (phiên bản ghim cụ thể trong `requirements.txt`)
 - Tính tái lập: seed = 20262, thời gian chạy toàn bộ quy trình `--giai-doan tat-ca` khoảng 13,3 giây
