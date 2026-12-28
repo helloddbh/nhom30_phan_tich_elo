@@ -157,7 +157,7 @@ Toàn bộ số liệu trùng khớp với `ket_qua/tom_tat.json` (33.423 trận
 
 Các biểu đồ kết quả sinh từ code nằm tại `ket_qua/hinh/`: `01_suy_giam_sach_luoi.png`, `02_loi_the_san_nha_theo_elo.png`, `03_so_sanh_theo_giai_dau.png`, `04_phan_bo_chenh_lech_elo.png`, `05_ban_do_nhiet_giai_elo.png`, `06_ban_thua_trung_binh.png`.
 
-**Hạn chế cần lưu ý**
+Hạn chế cần lưu ý
 
 Giai đoạn 2012-2026 bao gồm mùa dịch COVID-19 (2020/21) đá không khán giả, khi lợi thế sân nhà của đội cửa dưới giảm xuống còn 4,47 điểm phần trăm (so với 14,49 điểm phần trăm mùa 2018/19 và 14,65 điểm phần trăm mùa 2022/23), kéo nhẹ mức trung bình cả giai đoạn.
 
