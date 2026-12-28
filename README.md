@@ -157,6 +157,14 @@ Toàn bộ số liệu trùng khớp với `ket_qua/tom_tat.json` (33.423 trận
 
 Các biểu đồ kết quả sinh từ code nằm tại `ket_qua/hinh/`: `01_suy_giam_sach_luoi.png`, `02_loi_the_san_nha_theo_elo.png`, `03_so_sanh_theo_giai_dau.png`, `04_phan_bo_chenh_lech_elo.png`, `05_ban_do_nhiet_giai_elo.png`, `06_ban_thua_trung_binh.png`.
 
+Hạn chế cần lưu ý
+
+Giai đoạn 2012-2026 bao gồm mùa dịch COVID-19 (2020/21) đá không khán giả, khi lợi thế sân nhà của đội cửa dưới giảm xuống còn 4,47 điểm phần trăm (so với 14,49 điểm phần trăm mùa 2018/19 và 14,65 điểm phần trăm mùa 2022/23), kéo nhẹ mức trung bình cả giai đoạn.
+
+Điểm ClubElo cập nhật theo kết quả quá khứ nên có độ trễ nhất định ở các vòng đầu mùa và với đội mới thăng hạng; 180 trận bị loại ở bước ghép gồm 174 trận của hai CLB chưa có tên tương ứng trong ClubElo (B SAD, GFC Ajaccio), 1 trận đội mới lên hạng chưa có mốc Elo trước ngày đá và 5 trận hai đội bằng điểm Elo.
+
+Dữ liệu chưa bao gồm các yếu tố bối cảnh như chấn thương, treo giò, mật độ thi đấu cúp châu Âu hay động lực cuối mùa, và kết quả mang tính thống kê mô tả trong phạm vi 7 giải VĐQG châu Âu.
+
 ## Moi truong
 
 - Ngôn ngữ: Python 3.14.7 (tương thích Python 3.10+)
